@@ -12,12 +12,13 @@ function runTest(f,out){var W=f.contentWindow,D=f.contentDocument,SD=W.__SD,S=SD
  res.push('20px 흔들린 탭: '+(S.pend&&S.pend.gx===tile.gx&&S.pend.gy===tile.gy?'인식(칸 일치)':'실패'));
  S.pend=null;pe(cv,'pointerdown',sx,sy,8);pe(cv,'pointerup',sx+70,sy,8);
  res.push('70px 끌기: '+(S.pend?'탭으로 잘못 인식':'탭 아님(정상)'));
- S.pend=null;cv.dispatchEvent(new MouseEvent('click',{clientX:sx,clientY:sy,bubbles:true}));
- res.push('마우스 클릭: '+(S.pend&&S.pend.gx===tile.gx?'인식':'실패'));
- S.pend=null;S.build=null;
+ S.pend=null;S.build='laser';pe(cv,'pointerdown',sx,sy,9);pe(cv,'pointerup',sx,sy,9);S.pend=null;cv.dispatchEvent(new MouseEvent('click',{clientX:sx,clientY:sy,bubbles:true}));
+ res.push('터치 직후 따라오는 클릭: '+(S.pend?'두 번 처리됨':'무시(정상)'));
  var b0=D.querySelector('#heroBox [data-sk]');if(S.hero)S.hero.hp=Math.max(1,S.hero.hp-17);
- setTimeout(function(){var b1=D.querySelector('#heroBox [data-sk]');res.push('체력 변화 뒤 스킬 버튼: '+(b0===b1?'그대로 유지':'새로 만들어짐(누른 것이 사라질 수 있음)'));
-  res.push('body: '+D.body.className+' / 맵 '+Math.round(r.width)+'×'+Math.round(r.height));out.innerHTML+='<br><span class="r">'+res.join(' · ')+'</span>';},500);}
+ setTimeout(function(){S.pend=null;S.build='laser';cv.dispatchEvent(new MouseEvent('click',{clientX:sx,clientY:sy,bubbles:true}));
+  res.push('마우스 클릭: '+(S.pend&&S.pend.gx===tile.gx?'인식':'실패'));S.pend=null;S.build=null;
+  var b1=D.querySelector('#heroBox [data-sk]');res.push('체력 변화 뒤 스킬 버튼: '+(b0===b1?'그대로 유지':'새로 만들어짐(누른 것이 사라질 수 있음)'));
+  res.push('body: '+D.body.className+' / 맵 '+Math.round(r.width)+'×'+Math.round(r.height));out.innerHTML+='<br><span class="r">'+res.join(' · ')+'</span>';},900);}
 sizes.forEach(function(sz){var p=sz.split('x'),d=document.createElement('div');d.className='w';d.textContent=ref.slice(0,12)+' '+sz;var f=document.createElement('iframe');f.width=p[0];f.height=p[1];f.src=base+'?t='+Date.now();
  f.onload=function(){if(!start)return;setTimeout(function(){try{var b=f.contentDocument.getElementById('oStart');if(b)b.click();if(test)setTimeout(function(){try{runTest(f,d);}catch(e){d.textContent+=' (test: '+e.message+')';}},800);}catch(e){d.textContent+=' (start: '+e.message+')';}},800);};
  document.body.appendChild(d);document.body.appendChild(f);});
