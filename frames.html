@@ -1,9 +1,24 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>preview</title>
-<style>body{margin:0;background:#333;color:#fff;font:14px sans-serif}.w{padding:6px 8px}iframe{border:0;display:block;background:#000}</style></head><body>
+<style>body{margin:0;background:#333;color:#fff;font:14px sans-serif}.w{padding:6px 8px}iframe{border:0;display:block;background:#000}.r{color:#9f9}</style></head><body>
 <script>
-var q=new URLSearchParams(location.search),ref=q.get('ref')||'fix/mobile-fill-screen',sizes=(q.get('s')||'844x390').split(','),start=q.get('start')!=='0';
+var q=new URLSearchParams(location.search),ref=q.get('ref')||'fix/mobile-fill-screen',sizes=(q.get('s')||'844x390').split(','),start=q.get('start')!=='0',test=q.get('test')==='1';
 var base='https://raw.githack.com/FATE10202009/space-defense/'+ref+'/index.html';
-sizes.forEach(function(sz){var p=sz.split('x'),d=document.createElement('div');d.className='w';d.textContent=ref+' '+sz;var f=document.createElement('iframe');f.width=p[0];f.height=p[1];f.src=base+'?t='+Date.now();
- f.onload=function(){if(!start)return;setTimeout(function(){try{var b=f.contentDocument.getElementById('oStart');if(b)b.click();}catch(e){d.textContent+=' (start: '+e.message+')';}},800);};
+function pe(cv,type,x,y,id){cv.dispatchEvent(new PointerEvent(type,{pointerType:'touch',pointerId:id,clientX:x,clientY:y,bubbles:true,cancelable:true,isPrimary:true}));}
+function runTest(f,out){var W=f.contentWindow,D=f.contentDocument,SD=W.__SD,S=SD.S,cv=D.getElementById('cv'),r=cv.getBoundingClientRect(),res=[];
+ // find a placeable tile
+ var tile=null;for(var gy=1;gy<15&&!tile;gy++)for(var gx=1;gx<23&&!tile;gx++){var sn=SD.snapTile(gx*40+20,gy*40+20);if(sn&&sn.gx===gx&&sn.gy===gy)tile=sn;}
+ var sx=r.left+(tile.gx*40+20)*r.width/960,sy=r.top+(tile.gy*40+20)*r.height/640;
+ S.build='laser';S.pend=null;pe(cv,'pointerdown',sx,sy,7);pe(cv,'pointerup',sx+20,sy+10,7);
+ res.push('20px 흔들린 탭: '+(S.pend&&S.pend.gx===tile.gx&&S.pend.gy===tile.gy?'인식(칸 일치)':'실패'));
+ S.pend=null;pe(cv,'pointerdown',sx,sy,8);pe(cv,'pointerup',sx+70,sy,8);
+ res.push('70px 끌기: '+(S.pend?'탭으로 잘못 인식':'탭 아님(정상)'));
+ S.pend=null;cv.dispatchEvent(new MouseEvent('click',{clientX:sx,clientY:sy,bubbles:true}));
+ res.push('마우스 클릭: '+(S.pend&&S.pend.gx===tile.gx?'인식':'실패'));
+ S.pend=null;S.build=null;
+ var b0=D.querySelector('#heroBox [data-sk]');if(S.hero)S.hero.hp=Math.max(1,S.hero.hp-17);
+ setTimeout(function(){var b1=D.querySelector('#heroBox [data-sk]');res.push('체력 변화 뒤 스킬 버튼: '+(b0===b1?'그대로 유지':'새로 만들어짐(누른 것이 사라질 수 있음)'));
+  res.push('body: '+D.body.className+' / 맵 '+Math.round(r.width)+'×'+Math.round(r.height));out.innerHTML+='<br><span class="r">'+res.join(' · ')+'</span>';},500);}
+sizes.forEach(function(sz){var p=sz.split('x'),d=document.createElement('div');d.className='w';d.textContent=ref.slice(0,12)+' '+sz;var f=document.createElement('iframe');f.width=p[0];f.height=p[1];f.src=base+'?t='+Date.now();
+ f.onload=function(){if(!start)return;setTimeout(function(){try{var b=f.contentDocument.getElementById('oStart');if(b)b.click();if(test)setTimeout(function(){try{runTest(f,d);}catch(e){d.textContent+=' (test: '+e.message+')';}},800);}catch(e){d.textContent+=' (start: '+e.message+')';}},800);};
  document.body.appendChild(d);document.body.appendChild(f);});
 </script></body></html>
