@@ -186,15 +186,6 @@ body.mob.mobw #itemPanel .items{flex-wrap:wrap}
 body.mob.mobw #placeBar.on{top:0;bottom:0;left:auto;right:0;width:var(--colw,150px);flex-direction:column;justify-content:center;border-top:none;border-left:2px solid #4a6ad0;padding:6px}
 body.mob.mobw #placeBar button{width:100%;min-width:0;min-height:64px}
 body.mob.mobw #pbInfo{max-width:none}
-/* v1.7 모바일 세로: 맵 아래 남는 공간을 큰 타워·스킬 버튼에 씀 */
-body.mob.mobp #side{flex:1 1 auto;overflow-y:auto;justify-content:flex-start}
-body.mob.mobp #towerPanel{overflow:visible}
-body.mob.mobp #tlist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-body.mob.mobp .tbtn{width:auto;min-width:0;height:74px;min-height:74px;font-size:12px}
-body.mob.mobp .tbtn .ic{width:30px;height:30px}
-body.mob.mobp .hsk{min-height:58px}
-body.mob.mobp .hsk .e{font-size:22px}
-body.mob.mobp .hrow{font-size:13px}
 </style></head><body>
 <div id="app">
  <div id="hud">
@@ -243,9 +234,8 @@ var MOB=false,ZOOMS=[1,1.6,2.2],zoomI=0;
 function setMob(){MOB=!!((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||window.innerWidth<=900);document.body.classList.toggle('mob',MOB);document.body.classList.toggle('zoomed',MOB&&zoomI>0);}
 function fit(){setMob();var st=$('stage'),app=$('app'),bd=document.body;var m=MOB?4:16;
  var cs=getComputedStyle(app),aw=app.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0),ah=app.clientHeight-parseFloat(cs.paddingTop||0)-parseFloat(cs.paddingBottom||0);
- var wide=MOB&&aw/Math.max(1,ah)>=1.7,port=MOB&&ah>aw;bd.classList.toggle('mobw',wide);bd.classList.toggle('mobp',port);
+ var wide=MOB&&aw/Math.max(1,ah)>=1.7;bd.classList.toggle('mobw',wide);
  if(wide){var minC=Math.max(118,Math.min(170,aw*0.13)),mw=(ah-m)*CW/CH,cw=Math.min(260,Math.max(minC,(aw-mw)/2));app.style.setProperty('--colw',Math.floor(cw)+'px');}
- if(port&&zoomI===0){st.style.flex='none';var s0=Math.max(0.3,(st.clientWidth-m)/CW);st.style.height=Math.ceil(CH*s0+m)+'px';}else{st.style.flex='';st.style.height='';}
  var s=Math.min((st.clientWidth-m)/CW,(st.clientHeight-m)/CH);s=Math.max(0.3,s);if(MOB&&zoomI>0)s*=ZOOMS[zoomI];cv.style.width=(CW*s)+'px';cv.style.height=(CH*s)+'px';}
 window.addEventListener('resize',fit);
 if(window.ResizeObserver){try{new ResizeObserver(function(){fit();}).observe(document.getElementById('stage'));}catch(e){}}
