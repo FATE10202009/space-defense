@@ -158,6 +158,42 @@ body.mob #bCancel.on.hide{display:none}
 body.mob #msg{max-width:94%;white-space:normal;font-size:12px;padding:4px 10px;top:4px;text-align:center}
 @media (orientation:portrait){body.mob #side{flex-direction:column;overflow:visible;gap:4px}body.mob #towerPanel{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}body.mob #heroPanel{min-width:0}body.mob .hsk{min-height:46px}}
 @media (orientation:landscape){body.mob #hud{padding:2px 4px}body.mob #hud button.act{min-height:32px;min-width:34px;padding:1px 6px}body.mob #side{padding:2px 6px}body.mob .tbtn{height:52px;min-height:52px;width:56px;min-width:56px}body.mob .tbtn .ic{width:22px;height:22px}body.mob .hsk{min-height:44px}body.mob #heroBox{display:flex;gap:4px;align-items:center}body.mob #heroBox .hrow{flex-direction:column;align-items:flex-start;gap:0;width:62px;flex:none}body.mob #heroBox .hmode{margin:0}body.mob #heroBox .hskills{margin:0}body.mob #placeBar button{min-height:48px}}
+
+/* v1.7 모바일 가로(넓은 화면): 왼쪽 상태·버튼 열 + 오른쪽 타워·영웅 열, 맵은 세로 전체 */
+body.mob.mobw #app{flex-direction:row;align-items:stretch}
+body.mob.mobw #hud{width:var(--colw,150px);flex:none;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:min-content;align-content:start;gap:4px;padding:4px;border-bottom:none;border-right:1px solid #2a3d7a;overflow-y:auto;overflow-x:hidden;background:linear-gradient(90deg,#111a3a,#0a0f25);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.mob.mobw #hud .sp{display:none}
+body.mob.mobw #hud .stat{justify-content:center;min-width:0;padding:2px 4px;white-space:nowrap;overflow:hidden}
+body.mob.mobw #bNext{grid-column:1/-1}
+body.mob.mobw #bNext.prep{min-width:0}
+body.mob.mobw #hud button.act{width:100%;min-width:0;min-height:38px;padding:1px 2px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+body.mob.mobw #hud label.chk{justify-content:center;min-height:38px;border:1px solid #23346b;border-radius:6px;background:#0d1533}
+body.mob.mobw #hud label.chk input{width:20px;height:20px}
+body.mob.mobw #hud .snd{display:flex}
+body.mob.mobw #main{flex:1;flex-direction:row;min-width:0}
+body.mob.mobw #stage{flex:1;min-width:0}
+body.mob.mobw #side{width:var(--colw,150px);flex:none;flex-direction:column;align-items:stretch;overflow-y:auto;overflow-x:hidden;border-top:none;border-left:1px solid #2a3d7a;padding:4px;gap:6px}
+body.mob.mobw #towerPanel{overflow:visible}
+body.mob.mobw #tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:4px}
+body.mob.mobw .tbtn{width:auto;min-width:0;height:56px;min-height:56px}
+body.mob.mobw #heroPanel{min-width:0}
+body.mob.mobw #heroBox{display:block}
+body.mob.mobw #heroBox .hrow{flex-direction:row;flex-wrap:wrap;align-items:center;width:auto;gap:2px 6px;margin-bottom:4px}
+body.mob.mobw #heroBox .hskills{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+body.mob.mobw .hsk{min-height:46px;min-width:0}
+body.mob.mobw #itemPanel .items{flex-wrap:wrap}
+body.mob.mobw #placeBar.on{top:0;bottom:0;left:auto;right:0;width:var(--colw,150px);flex-direction:column;justify-content:center;border-top:none;border-left:2px solid #4a6ad0;padding:6px}
+body.mob.mobw #placeBar button{width:100%;min-width:0;min-height:64px}
+body.mob.mobw #pbInfo{max-width:none}
+/* v1.7 모바일 세로: 맵 아래 남는 공간을 큰 타워·스킬 버튼에 씀 */
+body.mob.mobp #side{flex:1 1 auto;overflow-y:auto;justify-content:flex-start}
+body.mob.mobp #towerPanel{overflow:visible}
+body.mob.mobp #tlist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+body.mob.mobp .tbtn{width:auto;min-width:0;height:74px;min-height:74px;font-size:12px}
+body.mob.mobp .tbtn .ic{width:30px;height:30px}
+body.mob.mobp .hsk{min-height:58px}
+body.mob.mobp .hsk .e{font-size:22px}
+body.mob.mobp .hrow{font-size:13px}
 </style></head><body>
 <div id="app">
  <div id="hud">
@@ -165,7 +201,7 @@ body.mob #msg{max-width:94%;white-space:normal;font-size:12px;padding:4px 10px;t
   <div class="stat">🪐<span class="lb"> 기지 체력</span> <b id="hHp">20</b></div>
   <div class="stat">✨<span class="lb"> 강화석</span> <b id="hStones">0</b></div>
   <div class="stat">🌊<span class="lb"> 웨이브</span> <b id="hWave">0/50</b></div>
-  <div class="stat">🏆<span class="lb"> 최고</span> <b id="hBest">0</b></div><span class="muted" id="ver" style="font-size:12px">v1.6</span>
+  <div class="stat">🏆<span class="lb"> 최고</span> <b id="hBest">0</b></div><span class="muted" id="ver" style="font-size:12px">v1.7</span>
   <div class="sp"></div>
   <button class="act big" id="bNext">▶ 다음 웨이브</button>
   <label class="chk"><input type="checkbox" id="cAuto"><span class="lb">자동 진행</span></label>
@@ -204,7 +240,12 @@ cv.width=CW*DPR;cv.height=CH*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
 function $(id){return document.getElementById(id);}
 var MOB=false,ZOOMS=[1,1.6,2.2],zoomI=0;
 function setMob(){MOB=!!((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||window.innerWidth<=900);document.body.classList.toggle('mob',MOB);document.body.classList.toggle('zoomed',MOB&&zoomI>0);}
-function fit(){setMob();var st=$('stage');var m=MOB?4:16;var s=Math.min((st.clientWidth-m)/CW,(st.clientHeight-m)/CH);s=Math.max(0.3,s);if(MOB&&zoomI>0)s*=ZOOMS[zoomI];cv.style.width=(CW*s)+'px';cv.style.height=(CH*s)+'px';}
+function fit(){setMob();var st=$('stage'),app=$('app'),bd=document.body;var m=MOB?4:16;
+ var cs=getComputedStyle(app),aw=app.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0),ah=app.clientHeight-parseFloat(cs.paddingTop||0)-parseFloat(cs.paddingBottom||0);
+ var wide=MOB&&aw/Math.max(1,ah)>=1.7,port=MOB&&ah>aw;bd.classList.toggle('mobw',wide);bd.classList.toggle('mobp',port);
+ if(wide){var minC=Math.max(118,Math.min(170,aw*0.13)),mw=(ah-m)*CW/CH,cw=Math.min(260,Math.max(minC,(aw-mw)/2));app.style.setProperty('--colw',Math.floor(cw)+'px');}
+ if(port&&zoomI===0){st.style.flex='none';var s0=Math.max(0.3,(st.clientWidth-m)/CW);st.style.height=Math.ceil(CH*s0+m)+'px';}else{st.style.flex='';st.style.height='';}
+ var s=Math.min((st.clientWidth-m)/CW,(st.clientHeight-m)/CH);s=Math.max(0.3,s);if(MOB&&zoomI>0)s*=ZOOMS[zoomI];cv.style.width=(CW*s)+'px';cv.style.height=(CH*s)+'px';}
 window.addEventListener('resize',fit);
 if(window.ResizeObserver){try{new ResizeObserver(function(){fit();}).observe(document.getElementById('stage'));}catch(e){}}
 var FONT='"Malgun Gothic","맑은 고딕",sans-serif';
@@ -976,12 +1017,17 @@ function hgSalvage(u){var h=H();for(var i=0;i<h.inv.length;i++){if(h.inv[i].u!==
 function hgSalvageBelow(g){var h=H(),tot=0;h.inv.slice().forEach(function(it){if(it.g<=g&&!(it.p>0))tot+=hgSalvage(it.u);});return tot;}
 function refreshHero(){var el=$('heroBox');if(!el)return;var h=H(),hr=S&&S.hero,st=heroStats(),d=HEROES[h.id];
  var hp=hr?Math.ceil(hr.hp)+'/'+Math.ceil(hr.maxHp):Math.ceil(st.hp)+'';
- var s='<div class="hrow"><span class="hname">'+d.e+' Lv.'+h.lv+'</span><span class="hhp">'+(hr&&hr.down>0?'부활 '+Math.ceil(hr.down)+'초':'❤ '+hp)+'</span><span class="hmode">'+HMODES[heroMode()].name+'</span></div><div class="hskills">';
- d.skills.forEach(function(k){var sk=HSKILL[k],lock=h.lv<sk.lv,cd=hr?Math.ceil(hr.cds[k]):0;s+='<button class="act hsk" data-sk="'+k+'"'+(lock||cd>0||!hr||hr.down>0?' disabled':'')+'><span class="e">'+sk.e+'</span><span class="n">'+(lock?'Lv'+sk.lv:cd>0?cd+'s':sk.name)+'</span></button>';});
- s+='<button class="act hsk" id="bHeroOpen"><span class="e">🦸</span><span class="n">영웅</span></button></div>';
- if(el.dataset.last===s)return;el.dataset.last=s;el.innerHTML=s;
- el.querySelectorAll('[data-sk]').forEach(function(b){b.onclick=function(){castSkill(b.dataset.sk);};});
- $('bHeroOpen').onclick=function(){openHero(false);};}
+ var key=h.id+'|'+d.skills.join(',');
+ if(el.dataset.key!==key){el.dataset.key=key;
+  var s='<div class="hrow"><span class="hname"></span><span class="hhp"></span><span class="hmode"></span></div><div class="hskills">';
+  d.skills.forEach(function(k){var sk=HSKILL[k];s+='<button class="act hsk" data-sk="'+k+'"><span class="e">'+sk.e+'</span><span class="n"></span></button>';});
+  s+='<button class="act hsk" id="bHeroOpen"><span class="e">🦸</span><span class="n">영웅</span></button></div>';
+  el.innerHTML=s;
+  el.querySelectorAll('[data-sk]').forEach(function(b){b.onclick=function(){castSkill(b.dataset.sk);};});
+  $('bHeroOpen').onclick=function(){openHero(false);};}
+ function tx(q,v){var n=el.querySelector(q);if(n&&n.textContent!==v)n.textContent=v;}
+ tx('.hname',d.e+' Lv.'+h.lv);tx('.hhp',hr&&hr.down>0?'부활 '+Math.ceil(hr.down)+'초':'❤ '+hp);tx('.hmode',HMODES[heroMode()].name);
+ el.querySelectorAll('[data-sk]').forEach(function(b){var k=b.dataset.sk,sk=HSKILL[k],lock=h.lv<sk.lv,cd=hr?Math.ceil(hr.cds[k]):0,dis=!!(lock||cd>0||!hr||hr.down>0);if(b.disabled!==dis)b.disabled=dis;var n=b.querySelector('.n'),v=lock?'Lv'+sk.lv:cd>0?cd+'s':sk.name;if(n.textContent!==v)n.textContent=v;});}
 var heroFromStart=false;
 function openHero(fromStart){heroFromStart=!!fromStart;var h=H(),st=heroStats(),d=HEROES[h.id];
  var x='<h1 style="font-size:24px">🦸 '+d.name+' <span style="font-size:15px;color:#7fe0ff">Lv.'+h.lv+'</span></h1>'+
@@ -1622,13 +1668,15 @@ function towerInfo(type,t){
 }
 var dragUsed=false;
 function updPoor(){var el=$('tlist');if(!el)return;el.querySelectorAll('.tbtn').forEach(function(b){var d=TD[b.dataset.k];if(d)b.classList.toggle('poor',S.money<d.cost);});if(S.pend)updPlaceBar();}
-(function(){var dk=null,sx=0,sy=0,act=false,scr=null,lx=0;
- document.addEventListener('pointerdown',function(ev){var b=ev.target.closest&&ev.target.closest('.tbtn');if(!b||!MOB||!S.started||S.over)return;var k=b.dataset.k;if(!k||!avail(k))return;dk=k;sx=lx=ev.clientX;sy=ev.clientY;act=false;scr=null;},true);
+(function(){var dk=null,sx=0,sy=0,act=false,scr=null,lx=0,ly=0;
+ document.addEventListener('pointerdown',function(ev){var b=ev.target.closest&&ev.target.closest('.tbtn');if(!b||!MOB||!S.started||S.over)return;var k=b.dataset.k;if(!k||!avail(k))return;dk=k;sx=lx=ev.clientX;sy=ly=ev.clientY;act=false;scr=null;},true);
  document.addEventListener('pointermove',function(ev){if(!dk)return;
-  if(scr){scr.scrollLeft-=ev.clientX-lx;lx=ev.clientX;return;}
-  if(!act&&Math.abs(ev.clientX-sx)>12&&Math.abs(ev.clientX-sx)>(sy-ev.clientY)*1.2){var tp=$('towerPanel');scr=(tp.scrollWidth>tp.clientWidth+2)?tp:$('side');scr.scrollLeft-=ev.clientX-lx;lx=ev.clientX;return;}
-  lx=ev.clientX;
-  if(!act&&sy-ev.clientY>14){act=true;S.build=dk;S.sel=null;S.aim=null;refreshSel();buildTowerList();}
+  var wd=document.body.classList.contains('mobw');
+  if(scr){if(wd)scr.scrollTop-=ev.clientY-ly;else scr.scrollLeft-=ev.clientX-lx;lx=ev.clientX;ly=ev.clientY;return;}
+  var toMap=wd?sx-ev.clientX:sy-ev.clientY,cross=wd?Math.abs(ev.clientY-sy):Math.abs(ev.clientX-sx);
+  if(!act&&cross>12&&cross>toMap*1.2){if(wd)scr=$('side');else{var tp=$('towerPanel');scr=(tp.scrollWidth>tp.clientWidth+2)?tp:$('side');}if(wd)scr.scrollTop-=ev.clientY-ly;else scr.scrollLeft-=ev.clientX-lx;lx=ev.clientX;ly=ev.clientY;return;}
+  lx=ev.clientX;ly=ev.clientY;
+  if(!act&&toMap>14){act=true;S.build=dk;S.sel=null;S.aim=null;refreshSel();buildTowerList();}
   if(act){var r=cv.getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){var p=cvPos(ev);setPend(dk,p.x,p.y-T*0.6,false);}ev.preventDefault&&ev.preventDefault();}},{passive:false});
  function up(){if(scr){dragUsed=true;setTimeout(function(){dragUsed=false;},300);scr=null;}if(dk&&act){dragUsed=true;setTimeout(function(){dragUsed=false;},400);if(S.pend&&!S.pend.bad)msg('✔ 설치 또는 ✖ 취소를 누르세요.',1800);}dk=null;act=false;}
  document.addEventListener('touchmove',function(e){if(dk&&(act||scr)&&e.cancelable)e.preventDefault();},{passive:false});
@@ -1733,18 +1781,23 @@ function snapR(){var r=cv.getBoundingClientRect();return Math.max(44*CW/Math.max
 function snapTile(x,y){var R=snapR(),best=null,bd=1e9;for(var gy=Math.max(0,Math.floor((y-R)/T));gy<=Math.min(GH-1,Math.floor((y+R)/T));gy++)for(var gx=Math.max(0,Math.floor((x-R)/T));gx<=Math.min(GW-1,Math.floor((x+R)/T));gx++){if(!canPlace(gx,gy))continue;var cx=gx*T+T/2,cy=gy*T+T/2,d=Math.hypot(cx-x,cy-y);if(d<=R+T*0.5&&d<bd){bd=d;best={gx:gx,gy:gy};}}return best;}
 function nearTower(x,y){var R=snapR(),best=null,bd=1e9;S.towers.forEach(function(t){var d=Math.hypot(t.x-x,t.y-y);if(d<=R+T*0.3&&d<bd){bd=d;best=t;}});return best;}
 function setPend(k,x,y,fromTap){var sn=snapTile(x,y);if(!sn){S.pend={k:k,gx:Math.floor(x/T),gy:Math.floor(y/T),bad:true};}else S.pend={k:k,gx:sn.gx,gy:sn.gy,bad:false};updPlaceBar();if(S.pend.bad&&fromTap)msg('근처에 지을 수 있는 칸이 없어요.',1200);}
-function updPlaceBar(){var pb=$('placeBar');if(!pb)return;var on=!!(MOB&&S.pend&&S.build);pb.classList.toggle('on',on);$('bCancel').classList.toggle('hide',on);if(!on)return;var sd=$('side');if(sd&&sd.offsetHeight)pb.style.height=sd.offsetHeight+'px';var d=TD[S.pend.k],ok=!S.pend.bad&&canPlace(S.pend.gx,S.pend.gy)&&S.money>=d.cost;$('pbOk').disabled=!ok;$('pbOk').textContent='✔ 설치 💎'+d.cost;$('pbInfo').textContent=d.name+(S.pend.bad?' · 설치 불가':S.money<d.cost?' · 자원 부족':'');}
+function updPlaceBar(){var pb=$('placeBar');if(!pb)return;var on=!!(MOB&&S.pend&&S.build);pb.classList.toggle('on',on);$('bCancel').classList.toggle('hide',on);if(!on)return;var sd=$('side');if(document.body.classList.contains('mobw'))pb.style.height='';else if(sd&&sd.offsetHeight)pb.style.height=sd.offsetHeight+'px';var d=TD[S.pend.k],ok=!S.pend.bad&&canPlace(S.pend.gx,S.pend.gy)&&S.money>=d.cost;$('pbOk').disabled=!ok;$('pbOk').textContent='✔ 설치 💎'+d.cost;$('pbInfo').textContent=d.name+(S.pend.bad?' · 설치 불가':S.money<d.cost?' · 자원 부족':'');}
 function confirmPend(){var p=S.pend;if(!p)return false;var d=TD[p.k];if(p.bad||!canPlace(p.gx,p.gy)||S.money<d.cost){updPlaceBar();return false;}place(p.k,p.gx,p.gy);S.pend=null;if(S.money<d.cost){S.build=null;buildTowerList();}updPlaceBar();return true;}
 function cancelPend(){S.pend=null;updPlaceBar();}
 function drawPend(){var p=S.pend;if(!p||!S.build)return;var d=TD[p.k],ok=!p.bad&&canPlace(p.gx,p.gy)&&S.money>=d.cost,cx=p.gx*T+T/2,cy=p.gy*T+T/2,pu=1+0.06*Math.sin(S.t*8);
  ctx.save();var rr=d.range*T;if(rr<5000){ctx.fillStyle=ok?'rgba(80,255,140,0.10)':'rgba(255,80,80,0.10)';ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=ok?'rgba(120,255,170,0.9)':'rgba(255,120,120,0.9)';ctx.stroke();}
  ctx.fillStyle=ok?'rgba(80,255,140,0.35)':'rgba(255,80,80,0.4)';ctx.fillRect(p.gx*T-4,p.gy*T-4,T+8,T+8);ctx.lineWidth=4;ctx.strokeStyle=ok?'#7fffb0':'#ff6a80';ctx.strokeRect(p.gx*T-4,p.gy*T-4,T+8,T+8);
  ctx.globalAlpha=0.85;ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(cx,cy,13*pu,0,7);ctx.fill();ctx.globalAlpha=1;ctx.font='bold 22px '+FONT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(ok?'✔':'✖',cx,cy-T*0.75);ctx.restore();}
-function cvPos(ev){var r=cv.getBoundingClientRect();return {x:(ev.clientX-r.left)*CW/r.width,y:(ev.clientY-r.top)*CH/r.height};}
+function cvPos(ev){var r=cv.getBoundingClientRect(),w=cv.clientWidth||r.width,h=cv.clientHeight||r.height;return {x:(ev.clientX-r.left-cv.clientLeft)*CW/w,y:(ev.clientY-r.top-cv.clientTop)*CH/h};}
 cv.addEventListener('mousemove',function(ev){var p=cvPos(ev);mouse.x=p.x;mouse.y=p.y;mouse.in=true;});
 cv.addEventListener('mouseleave',function(){mouse.in=false;});
 cv.addEventListener('contextmenu',function(ev){ev.preventDefault();S.build=null;S.aim=null;S.sel=null;buildTowerList();refreshSel();refreshItems();});
-cv.addEventListener('click',function(ev){
+var tapD=null,tapSkip=0;
+cv.addEventListener('pointerdown',function(ev){if(ev.pointerType==='mouse')return;tapD=(tapD&&performance.now()-tapD.t<1500)?false:{x:ev.clientX,y:ev.clientY,t:performance.now(),id:ev.pointerId};});
+cv.addEventListener('pointerup',function(ev){var d=tapD;if(ev.pointerType==='mouse')return;if(d&&d.id!==ev.pointerId)return;tapD=null;if(!d)return;var tol=document.body.classList.contains('zoomed')?14:30;if(Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>tol||performance.now()-d.t>900)return;tapSkip=performance.now()+700;mapTap({clientX:d.x,clientY:d.y,shiftKey:false});});
+cv.addEventListener('pointercancel',function(){tapD=null;});
+cv.addEventListener('click',function(ev){if(performance.now()<tapSkip){tapSkip=0;return;}mapTap(ev);});
+function mapTap(ev){
  if(!S.started||S.over)return;var p=cvPos(ev),gx=Math.floor(p.x/T),gy=Math.floor(p.y/T);
  if(pickLootAt(p.x,p.y))return;
  if(!S.build&&!S.aim&&checkMapSecret(p.x,p.y))return;
@@ -1757,7 +1810,7 @@ cv.addEventListener('click',function(ev){
  var tt=towerAt(gx,gy)||(MOB?nearTower(p.x,p.y):null);if(tt){S.sel=tt;refreshSel();return;}
  if(S.sel){S.sel=null;refreshSel();}
  heroOrder(p.x,p.y);
-});
+}
 window.addEventListener('keydown',function(ev){
  if(ev.key==='m'||ev.key==='M'){toggleSound();return;}
  if(!S.started)return;var k=ev.key;
