@@ -224,7 +224,7 @@ body.mob #hud #qbar{position:static;flex-direction:row;flex-wrap:wrap;gap:4px;al
 body.mob #hud #qbar:empty{display:none}
 body.mob.mobw #hud #qbar{grid-column:1/-1;justify-content:flex-start}
 body.mob #hud #qbar button,body.mob #hud #qbar .pas{width:38px;height:38px;min-height:0;font-size:19px}
-body.mob #hud #qbar button .n{right:-3px;bottom:-3px;font-size:10px}
+body.mob #hud #qbar button .n{right:0;bottom:0;font-size:10px;line-height:13px;padding:0 3px;min-width:10px}
 body.mob .tbtn{position:relative}
 body.mob .tbtn .cost{display:none}
 body.mob .tbtn.locked::after{content:'🔒';position:absolute;top:2px;right:3px;font-size:11px}
@@ -2059,7 +2059,7 @@ function startScreen(){
 var infoOpen=false;
 function canPickStart(){return !!(S&&!S.over&&!S.endless&&S.wave<=(S.startW||1));}
 var FIRST_SEC=1.5;
-function autoStart(quiet){S.started=true;startAtWave(startPick);if(S.startW>1){beginPrep(true);if(!quiet)msg('웨이브 '+S.startW+'에서 시작해요. 시작 자원으로 타워를 지은 뒤 위의 "▶ 지금 시작"을 누르세요.',7000);return;}S.prepOn=false;S.chainT=FIRST_SEC;updatePrepUI();if(!quiet)msg('기본 타워 4기가 설치됐어요. 웨이브가 바로 시작돼요! 시작 웨이브·영웅·도움말은 왼쪽 👤 캐릭터 정보에 있어요.',6000);}
+function autoStart(quiet){S.started=true;startAtWave(startPick);if(S.startW>1){beginPrep(true);if(!quiet)msg('웨이브 '+S.startW+'에서 시작해요. 시작 자원으로 타워를 지은 뒤 위의 "▶ 지금 시작"을 누르세요.',7000);return;}S.prepOn=false;S.chainT=FIRST_SEC;updatePrepUI();if(!quiet)msg('기본 타워 4기가 설치됐어요. 웨이브가 바로 시작돼요! 시작 웨이브·영웅·도움말은 '+(MOB?'☰ 메뉴의 ':'왼쪽 ')+'👤 캐릭터 정보에 있어요.',6000);}
 function openInfo(){if(S.over)return;S.sel=null;S.build=null;S.aim=null;buildTowerList();refreshSel();startScreen();}
 function closeInfo(){if(!store.heroPicked){store.heroPicked=true;save();refreshHero();msg('기본 타워 4기가 설치됐어요. 웨이브가 바로 시작돼요! 시작 웨이브·영웅·도움말은 왼쪽 👤 캐릭터 정보에 있어요.',6000);}infoOpen=false;$('obox').classList.remove('startmode');hideOverlay();}
 function snapR(){var r=cv.getBoundingClientRect();return Math.max(44*CW/Math.max(1,r.width),0.7*T);}
