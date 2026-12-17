@@ -231,7 +231,9 @@ body.mob.mobw #pbInfo{max-width:none}
    s.onload=function(){try{
     var SE=window.Sentry;if(!SE)return;
     var seen={},sent=0;
-    SE.init({dsn:DSN,release:'space-defense@'+VER,environment:env,sendDefaultPii:false,
+    SE.init({dsn:DSN,release:'space-defense@'+VER,environment:env,
+     dataCollection:{userInfo:false,graphQL:{document:false,variables:false},genAI:{inputs:false,outputs:false},databaseQueryData:false,queues:false,httpBodies:[],httpHeaders:{deny:['forwarded','-ip','remote-','via','-user']},cookies:{deny:['forwarded','-ip','remote-','via','-user']},urlQueryParams:{deny:['forwarded','-ip','remote-','via','-user']}}, /* SDK 11은 기본으로 IP 등을 모으므로 전부 끔 */
+     
      integrations:[SE.browserTracingIntegration()],tracesSampleRate:0.1,
      beforeSend:function(ev,hint){try{
       var ex=hint&&hint.originalException;
