@@ -1873,7 +1873,7 @@ function evolve(t){if(!canEvo(t)||!(S.evoN>0))return false;S.evoN--;t.evo=1;S.ai
 var EVO_TXT={laser:'공격력 1.5배, 뒤의 적까지 관통해요.',missile:'공격력 1.5배, 작은 폭탄 3개가 함께 날아가요.',freeze:'공격력 1.5배, 가끔 적을 1초 동안 완전히 멈춰요.',radar:'아군 공격력 버프가 2배가 돼요.',electric:'공격력 1.5배, 연쇄가 3번 더 튀어요.',gravity:'끌어당길 때 범위 안 적에게 피해를 줘요.'};
 function posPopup(t,box){var st=$('stage'),r=cv.getBoundingClientRect(),s=r.width/CW;if(!s)return;var bw=box.offsetWidth,bh=box.offsetHeight;
  var sx=cv.offsetLeft+cv.clientLeft+t.x*s,sy=cv.offsetTop+cv.clientTop+t.y*s,ox=st.scrollLeft,oy=st.scrollTop,vw=st.clientWidth,vh=st.clientHeight;
- var L=Math.max(ox+4,Math.min(ox+vw-bw-4,sx-bw/2)),Tp=sy-24*s-bh-6;if(Tp<oy+4)Tp=sy+24*s+6;Tp=Math.max(oy+4,Math.min(oy+vh-bh-4,Tp));
+ var L=Math.max(Math.min(ox+58,ox+vw-bw-4),Math.min(ox+vw-bw-4,sx-bw/2)),Tp=sy-24*s-bh-6;if(Tp<oy+4)Tp=sy+24*s+6;Tp=Math.max(oy+4,Math.min(oy+vh-bh-4,Tp));
  box.style.left=Math.round(L)+'px';box.style.top=Math.round(Tp)+'px';}
 var qbarSig='';
 function refreshQbar(){var el=$('qbar');if(!el||!S)return;var parts=[],sig='';
