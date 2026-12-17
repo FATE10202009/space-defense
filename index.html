@@ -97,6 +97,12 @@ canvas{touch-action:none;-webkit-touch-callout:none}
 .gcard{border:1px solid #3a4f9a;border-radius:9px;padding:8px;background:#0b1230;font-size:13px}
 .gcard .h{font-weight:bold;font-size:14px}.gcard .d{color:#9ab;font-size:12px;margin:3px 0 6px}
 .gcard button{min-height:40px;min-width:90px}
+.gcard.picked{outline:3px solid #ffd75e;background:#1a1d3a}
+.gcard.supreme{border:2px solid #fff;animation:supglow 1.6s linear infinite}
+.gcard.supreme .h{background:linear-gradient(90deg,#ff5a7a,#ffd75e,#7fff9a,#5ab0ff,#d07aff,#ff5a7a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:suptxt 2s linear infinite}
+@keyframes supglow{0%{box-shadow:0 0 10px #ff5a7a}25%{box-shadow:0 0 12px #ffd75e}50%{box-shadow:0 0 12px #7fff9a}75%{box-shadow:0 0 12px #5ab0ff}100%{box-shadow:0 0 10px #ff5a7a}}
+@keyframes suptxt{from{background-position:0 0}to{background-position:200% 0}}
+.hgtools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.hgtools button{font-size:12px;min-height:38px}
 #enhFx{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:rgba(0,0,10,0.35)}
 #enhFx .rolltxt{font-size:34px;font-weight:bold;color:#d9a6ff;text-shadow:0 0 18px #a6f;animation:enhpulse .3s infinite alternate}
 #enhFx .big{font-size:72px;font-weight:900;animation:enhpop .45s ease-out}
@@ -194,7 +200,7 @@ body.mob.mobw #pbInfo{max-width:none}
   <div class="stat">🪐<span class="lb"> 기지 체력</span> <b id="hHp">20</b></div>
   <div class="stat">✨<span class="lb"> 강화석</span> <b id="hStones">0</b></div>
   <div class="stat">🌊<span class="lb"> 웨이브</span> <b id="hWave">0/50</b></div>
-  <div class="stat">🏆<span class="lb"> 최고</span> <b id="hBest">0</b></div><span class="muted" id="ver" style="font-size:12px">v1.8</span>
+  <div class="stat">🏆<span class="lb"> 최고</span> <b id="hBest">0</b></div><span class="muted" id="ver" style="font-size:12px">v1.9</span>
   <div class="sp"></div>
   <button class="act big" id="bNext">▶ 다음 웨이브</button>
   <label class="chk"><input type="checkbox" id="cAuto"><span class="lb">자동 진행</span></label>
@@ -443,7 +449,7 @@ var CONS_KEYS=Object.keys(CONS);
 var ITEMS={blackhole:{name:'블랙홀',e:'🕳️',max:5},shield:{name:'방어막',e:'🛡️',max:8},over:{name:'과충전',e:'⚡',max:5}};
 
 var store={best:0,secrets:{}};
-try{var raw=localStorage.getItem('spaceDefense_v1');if(raw){var o=JSON.parse(raw);store.best=o.best||0;store.secrets=o.secrets||{};if(o.runs)store.runs=o.runs;if(o.bestEndless)store.bestEndless=o.bestEndless;if(o.prog)store.prog=o.prog;if(o.hero&&typeof o.hero==='object')store.hero=o.hero;if(o.heroMode)store.heroMode=o.heroMode;}}catch(err){}
+try{var raw=localStorage.getItem('spaceDefense_v1');if(raw){var o=JSON.parse(raw);store.best=o.best||0;store.secrets=o.secrets||{};if(o.runs)store.runs=o.runs;if(o.bestEndless)store.bestEndless=o.bestEndless;if(o.prog)store.prog=o.prog;if(o.hero&&typeof o.hero==='object')store.hero=o.hero;if(o.heroMode)store.heroMode=o.heroMode;if(o.autoSalv!=null)store.autoSalv=o.autoSalv;}}catch(err){}
 function save(){try{localStorage.setItem('spaceDefense_v1',JSON.stringify(store));}catch(err){}}
 
 var TUNE={hp:0.6,cnt:0.8,ult:1};
@@ -636,6 +642,7 @@ function kill(e){
  else if(e.elite){var rr=Math.random();if(rr<(HQ('q16')?0.16:0.1))dropLoot(e.x,e.y,'gear','elite');else if(rr<0.24)dropLoot(e.x,e.y,'cons');}
  if(e.type==='splitter')for(var k=0;k<3;k++)spawn('mini',Math.max(0,e.dist-12+k*12),{lane:e.lane,frost:e.frost});
  heroGainXp(e.heroHit?Math.max(1,e.rw):Math.max(1,Math.ceil(e.rw*0.4)));
+ if(e.boss)dropStone(e.x+30,e.y+28,2+Math.floor(S.wave/5));else if(e.elite&&Math.random()<0.08)dropStone(e.x-18,e.y+16,1+Math.floor(Math.random()*3));
  if(e.boss){var nb=1+(S.wave>=25?1:0)+(S.wave>=45?1:0);for(var hq=0;hq<nb;hq++)dropLoot(e.x+(hq-1)*26,e.y-26,'hgear','boss');}else if(e.elite){if(Math.random()<0.10)dropLoot(e.x,e.y-20,'hgear','elite');}else if(!e.noret&&Math.random()<0.005)dropLoot(e.x,e.y,'hgear','normal');
  if(e.boss){S.bossKilled=(S.bossKilled||0)+1;ring(e.x,e.y,140,'#ff8844',1);S.shake=0.6;if(e.slowT>0||e.hardT>0)grant('q4');}
 }
@@ -933,10 +940,11 @@ var HSKILL={
 var HMODES={manual:{name:'수동',d:'누른 곳으로 이동, 스킬은 직접 사용'},semi:{name:'반자동',d:'알아서 위협에 다가가 싸우고, 누르면 그곳으로 이동. 스킬은 직접 사용'},auto:{name:'자동사냥',d:'이동과 스킬 모두 자동'}};
 var HSLOTS=['weapon','armor','acc','core'];
 var HSLOT_N={weapon:'무기',armor:'갑옷',acc:'장신구',core:'코어'};
-var HGRADE=[{n:'일반',c:'#c8d0e0',m:1},{n:'희귀',c:'#5ab0ff',m:1.6},{n:'영웅',c:'#c070ff',m:2.5},{n:'전설',c:'#ffb040',m:3.8},{n:'신화',c:'#ff4a6a',m:5.5}];
-var HNAMES={weapon:['광선 권총','플라즈마 라이플','양자 블레이드','항성 파쇄포','은하 심판자'],armor:['강화 슈트','나노 장갑','위상 갑주','성운 요새복','초신성 갑옷'],acc:['조준 반지','전술 고글','시간 가속기','혜성 인장','무한의 눈'],core:['에너지 셀','플라즈마 코어','양자 코어','항성 핵','빅뱅 코어']};
+var HGRADE=[{n:'일반',c:'#c8d0e0',m:1},{n:'희귀',c:'#5ab0ff',m:1.6},{n:'영웅',c:'#c070ff',m:2.5},{n:'전설',c:'#ffb040',m:3.8},{n:'신화',c:'#ff4a6a',m:5.5},{n:'지존',c:'#fff4b0',m:8.5}];
+var HNAMES={weapon:['광선 권총','플라즈마 라이플','양자 블레이드','항성 파쇄포','은하 심판자','창세의 지배자'],armor:['강화 슈트','나노 장갑','위상 갑주','성운 요새복','초신성 갑옷','불멸의 성갑'],acc:['조준 반지','전술 고글','시간 가속기','혜성 인장','무한의 눈','영겁의 왕관'],core:['에너지 셀','플라즈마 코어','양자 코어','항성 핵','빅뱅 코어','태초의 코어']};
 var HSLOT_E={weapon:'🔫',armor:'🛡️',acc:'💍',core:'🔋'};
-var HMAXLV=60,HMAXPLUS=10,HINV_MAX=80;
+var HMAXLV=60,HINV_MAX=80,HG_SUP=5,HG_SUP_P=0.00001,HPITY_UNTIL=10;
+function gradeColor(g){return g===HG_SUP?'hsl('+Math.floor((performance.now()/6)%360)+',100%,72%)':HGRADE[g].c;}
 function heroDefault(){return {id:'nova',look:'m',lv:1,xp:0,eq:{weapon:null,armor:null,acc:null,core:null},inv:[],uid:1};}
 function H(){if(!store.hero||typeof store.hero!=='object')store.hero=heroDefault();var h=store.hero;if(!h.eq)h.eq={};HSLOTS.forEach(function(k){if(h.eq[k]===undefined)h.eq[k]=null;});if(!Array.isArray(h.inv))h.inv=[];h.lv=Math.max(1,Math.min(HMAXLV,h.lv|0||1));h.xp=Math.max(0,+h.xp||0);if(!h.uid)h.uid=1;if(!HEROES[h.id])h.id='nova';if(h.look!=='f')h.look='m';return h;}
 function heroLook(){return HLOOKS[H().look];}
@@ -1085,18 +1093,28 @@ function drawHero(){var hr=S.hero;if(!hr)return;var L=heroLook(),x=hr.x,y=hr.y;
  var bw=30;ctx.fillStyle='#300';ctx.fillRect(x-bw/2,y-26,bw,4);ctx.fillStyle='#5ff0ff';ctx.fillRect(x-bw/2,y-26,bw*Math.max(0,hr.hp/hr.maxHp),4);
  ctx.font='bold 10px '+FONT;ctx.textAlign='center';ctx.fillStyle='#bff';ctx.fillText('Lv.'+H().lv,x,y-29);
 }
-function hgRoll(w,src){var e=w+(src==='boss'?12:src==='elite'?5:0),T5=e<10?[70,25,5,0,0]:e<20?[50,32,14,4,0]:e<30?[34,34,22,8,2]:e<40?[20,32,30,14,4]:e<50?[10,26,34,22,8]:e<70?[5,18,34,28,15]:[2,10,30,33,25];var r=Math.random()*100;for(var g=0;g<5;g++){r-=T5[g];if(r<0)return g;}return 4;}
+function hgRoll(w,src){if(Math.random()<HG_SUP_P)return HG_SUP;var e=w+(src==='boss'?12:src==='elite'?5:0),T5=e<10?[70,25,5,0,0]:e<20?[50,32,14,4,0]:e<30?[34,34,22,8,2]:e<40?[20,32,30,14,4]:e<50?[10,26,34,22,8]:e<70?[5,18,34,28,15]:[2,10,30,33,25];var r=Math.random()*100;for(var g=0;g<5;g++){r-=T5[g];if(r<0)return g;}return 4;}
 function hgMake(w,src,g){var h=H();return {u:h.uid++,s:HSLOTS[Math.floor(Math.random()*4)],g:g==null?hgRoll(w,src):g,w:Math.max(1,w),p:0,f:0};}
-function hgAdd(it){var h=H();if(h.inv.length>=HINV_MAX){var st=hgSalvageValue(it);S.stones+=st;txt(CW/2,CH/2+50,'보관함 가득: 자동 분해 ✨+'+st,'#d9a6ff',14);persistProg();return;}h.inv.push(it);save();if(it.g>=4)msg('🌟 신화 장비 획득: '+itemName(it),4000);}
-function hgSalvageValue(it){return [1,2,4,7,12][it.g]+(it.p||0)*(it.g+1);}
-function hgEnhCost(it){var c=(2+(it.p||0))*(it.g+1);if(HQ('q19'))c=Math.ceil(c*0.75);return c;}
-function hgRate(it){if((it.f||0)>=PITY_N)return 1;return Math.max(0.10,0.60-0.10*(it.p||0));}
+function autoSalvOn(){return store.autoSalv!==false;}
+function hgLower(it){var cur=H().eq[it.s];return !!cur&&it.g<cur.g;}
+function hgAdd(it){var h=H();if(autoSalvOn()&&it.g<HG_SUP&&hgLower(it)){var v=hgSalvageValue(it);S.stones+=v;persistProg();save();refreshEnh();return v;}
+ if(h.inv.length>=HINV_MAX){var st=hgSalvageValue(it);S.stones+=st;txt(CW/2,CH/2+50,'보관함 가득: 자동 분해 ✨+'+st,'#d9a6ff',14);persistProg();refreshEnh();return st;}h.inv.push(it);save();
+ if(it.g===HG_SUP){msg('👑 지존 장비 획득!!! '+itemName(it),8000);supremeFx(it);}else if(it.g>=4)msg('🌟 신화 장비 획득: '+itemName(it),4000);return 0;}
+function supremeFx(it){var box=document.createElement('div');box.id='enhFx';box.className='win';box.innerHTML='<div class="big win">👑 지존</div><div class="sub">'+itemName(it)+'</div><div class="sub" style="font-size:15px">10만 분의 1의 행운!</div>';document.body.appendChild(box);AU.play('enhsucc');if(S){S.shake=0.6;ring(CW/2,CH/2,260,'#fff4b0',1.2);}setTimeout(function(){box.remove();},3200);}
+function hgSalvageValue(it){return [1,2,4,7,12,30][it.g]+(it.p||0)*(it.g+1);}
+function hgEnhCost(it){var p=it.p||0,c=(2+p)*(it.g+1);if(p>=HPITY_UNTIL)c=c*Math.pow(1.2,p-HPITY_UNTIL);if(HQ('q19'))c=c*0.75;return Math.ceil(c);}
+function hgPityOn(it){return (it.p||0)<HPITY_UNTIL;}
+function hgRate(it){var p=it.p||0;if(p>=HPITY_UNTIL)return Math.max(0.005,0.08*Math.pow(0.8,p-HPITY_UNTIL));if((it.f||0)>=PITY_N)return 1;return Math.max(0.10,0.60-0.10*p);}
+function pctTxt(r){return r>=0.1?Math.round(r*100)+'%':(r*100).toFixed(r>=0.01?1:2)+'%';}
 function hgFind(u){var h=H();for(var k in h.eq)if(h.eq[k]&&h.eq[k].u===u)return {it:h.eq[k],slot:k};for(var i=0;i<h.inv.length;i++)if(h.inv[i].u===u)return {it:h.inv[i],idx:i};return null;}
-function hgEnhance(u,force){var f=hgFind(u);if(!f)return null;var it=f.it;if(it.p>=HMAXPLUS)return null;var c=hgEnhCost(it);if(S.stones<c)return null;S.stones-=c;var pity=(it.f||0)>=PITY_N;var ok=pity||(force!=null?force:Math.random()<hgRate(it));
- if(ok){it.p=(it.p||0)+1;it.f=0;if(it.p>=7)grant('q19');}else it.f=(it.f||0)+1;AU.play(ok?'enhsucc':'enhfail');persistProg();save();refreshHero();return {ok:ok,pity:pity,p:it.p,f:it.f};}
+function hgEnhance(u,force){var f=hgFind(u);if(!f)return null;var it=f.it;var c=hgEnhCost(it);if(S.stones<c)return null;S.stones-=c;var pity=hgPityOn(it)&&(it.f||0)>=PITY_N;var ok=pity||(force!=null?force:Math.random()<hgRate(it));
+ if(ok){it.p=(it.p||0)+1;it.f=0;if(it.p>=7)grant('q19');}else it.f=hgPityOn(it)?(it.f||0)+1:0;AU.play(ok?'enhsucc':'enhfail');persistProg();save();refreshHero();return {ok:ok,pity:pity,p:it.p,f:it.f};}
 function hgEquip(u){var h=H();for(var i=0;i<h.inv.length;i++){if(h.inv[i].u!==u)continue;var it=h.inv.splice(i,1)[0],old=h.eq[it.s];h.eq[it.s]=it;if(old)h.inv.push(old);save();if(S.hero){var st=heroStats();S.hero.hp=Math.min(st.hp,S.hero.hp+Math.max(0,st.hp-S.hero.maxHp));S.hero.maxHp=st.hp;}AU.play('upgrade');refreshHero();return true;}return false;}
 function hgUnequip(slot){var h=H(),it=h.eq[slot];if(!it)return false;if(h.inv.length>=HINV_MAX)return false;h.eq[slot]=null;h.inv.push(it);save();refreshHero();return true;}
 function hgSalvage(u){var h=H();for(var i=0;i<h.inv.length;i++){if(h.inv[i].u!==u)continue;var it=h.inv.splice(i,1)[0],v=hgSalvageValue(it);S.stones+=v;persistProg();save();AU.play('sell');return v;}return 0;}
+var hgSel={};
+function hgSelList(){var h=H(),a=[];h.inv.forEach(function(it){if(hgSel[it.u])a.push(it);});return a;}
+function hgSalvageSel(){var tot=0,n=0;hgSelList().forEach(function(it){tot+=hgSalvage(it.u);n++;});hgSel={};refreshEnh();return {v:tot,n:n};}
 function hgSalvageBelow(g){var h=H(),tot=0;h.inv.slice().forEach(function(it){if(it.g<=g&&!(it.p>0))tot+=hgSalvage(it.u);});return tot;}
 function refreshHero(){var el=$('heroBox');if(!el)return;var h=H(),hr=S&&S.hero,st=heroStats(),d=HEROES[h.id],L=heroLook();
  var hp=hr?Math.ceil(hr.hp)+'/'+Math.ceil(hr.maxHp):Math.ceil(st.hp)+'';
@@ -1120,11 +1138,16 @@ function openHero(fromStart){heroFromStart=!!fromStart;var h=H(),st=heroStats(),
  '<div style="margin:6px 0"><b>조작 방식</b> '+Object.keys(HMODES).map(function(m){return '<button class="act hmodeb" data-m="'+m+'" style="min-height:38px'+(heroMode()===m?';outline:3px solid #7fe0ff':'')+'">'+HMODES[m].name+'</button>';}).join(' ')+'<div class="muted" style="font-size:12px">'+HMODES[heroMode()].d+'</div></div>'+
  '<h3 style="margin:8px 0 4px">장착 장비</h3><div class="glist">';
  HSLOTS.forEach(function(k){var it=h.eq[k];x+=it?hgCard(it,true):'<div class="gcard" style="opacity:.6"><div class="h">'+HSLOT_E[k]+' '+HSLOT_N[k]+'</div><div class="d">비어 있음</div></div>';});
- x+='</div><h3 style="margin:8px 0 4px">보관함 '+h.inv.length+'/'+HINV_MAX+' <button class="act" id="hgBulk" style="font-size:12px">일반·희귀 일괄 분해</button></h3><div class="glist">';
+ var sel=hgSelList(),selV=0,selRisk=false;sel.forEach(function(it){selV+=hgSalvageValue(it);if((it.p||0)>0||it.g>=3)selRisk=true;});
+ x+='</div><h3 style="margin:8px 0 4px">보관함 '+h.inv.length+'/'+HINV_MAX+'</h3>'+
+  '<div class="hgtools"><button class="act" id="hgAuto" style="'+(autoSalvOn()?'outline:3px solid #d9a6ff':'')+'">♻️ 자동 분해 '+(autoSalvOn()?'켬':'끔')+'</button>'+
+  '<button class="act" id="hgSelLow">장착보다 낮은 것 선택</button><button class="act" id="hgSelCR">일반·희귀 선택</button><button class="act" id="hgSelNone"'+(sel.length?'':' disabled')+'>선택 해제</button>'+
+  '<button class="act" id="hgSelGo" style="border-color:#d9a6ff"'+(sel.length?'':' disabled')+'>🔨 선택 분해 '+sel.length+'개 ✨+'+selV+'</button></div>'+
+  '<div class="muted" style="font-size:12px">♻️ 자동 분해를 켜 두면 같은 부위에 장착한 장비보다 등급이 낮은 장비는 줍는 즉시 강화석으로 바뀌어요. 카드의 ☐ 선택을 눌러 여러 개를 골라 한 번에 분해할 수 있어요.</div><div class="glist">';
  var inv=h.inv.slice().sort(function(a,b){return b.g-a.g||(b.p||0)-(a.p||0)||b.w-a.w;});
  if(!inv.length)x+='<div class="muted">아직 장비가 없어요. 적(특히 정예·모함)을 처치하면 영웅 장비가 떨어져요. 높은 웨이브일수록 좋은 등급이 나와요.</div>';
  inv.forEach(function(it){x+=hgCard(it,false);});
- x+='</div><p class="muted" style="font-size:12px">장비 강화: 강화석 사용, 성공 확률 +0 60% → 레벨마다 −10%p(최저 10%), 3번 연속 실패하면 다음은 확정 성공. 최대 +'+HMAXPLUS+'. 분해하면 강화석을 돌려받아요.</p>';
+ x+='</div><p class="muted" style="font-size:12px">장비 강화: 강화석 사용, 최대 강화 없음. +0~+9는 성공 확률 60%에서 단계마다 −10%p(최저 10%), 3번 연속 실패하면 다음은 확정 성공. +10부터는 확정 성공 없이 8%에서 단계마다 0.8배(최저 0.5%), 비용도 단계마다 1.2배. 분해하면 강화석을 돌려받아요.</p>';
  var bind=function(){var ob=$('obox');
   paintPortraits(ob);ob.querySelectorAll('.lookb').forEach(function(b){b.onclick=function(){setLook(b.dataset.look);openHero(heroFromStart);};});
   ob.querySelectorAll('.hmodeb').forEach(function(b){b.onclick=function(){store.heroMode=b.dataset.m;save();refreshHero();openHero(heroFromStart);};});
@@ -1132,15 +1155,20 @@ function openHero(fromStart){heroFromStart=!!fromStart;var h=H(),st=heroStats(),
   ob.querySelectorAll('[data-uneq]').forEach(function(b){b.onclick=function(){hgUnequip(b.dataset.uneq);openHero(heroFromStart);};});
   ob.querySelectorAll('[data-hen]').forEach(function(b){b.onclick=function(){var r=hgEnhance(+b.dataset.hen);if(r)msg(r.ok?'✨ 장비 강화 성공! +'+r.p+(r.pity?' (확정)':''):'강화 실패… (실패 스택 '+r.f+'/'+PITY_N+')',2500);openHero(heroFromStart);};});
   ob.querySelectorAll('[data-sal]').forEach(function(b){b.onclick=function(){var v=hgSalvage(+b.dataset.sal);msg('분해: 강화석 +'+v,2000);openHero(heroFromStart);};});
-  $('hgBulk').onclick=function(){var v=hgSalvageBelow(1);msg('일괄 분해: 강화석 +'+v,2500);openHero(heroFromStart);};};
+  ob.querySelectorAll('[data-pick]').forEach(function(b){b.onclick=function(){var u=+b.dataset.pick;if(hgSel[u])delete hgSel[u];else hgSel[u]=1;openHero(heroFromStart);};});
+  $('hgAuto').onclick=function(){store.autoSalv=!autoSalvOn();save();msg('♻️ 자동 분해 '+(autoSalvOn()?'켬':'끔'),1800);openHero(heroFromStart);};
+  $('hgSelLow').onclick=function(){H().inv.forEach(function(it){if(hgLower(it)&&it.g<HG_SUP)hgSel[it.u]=1;});openHero(heroFromStart);};
+  $('hgSelCR').onclick=function(){H().inv.forEach(function(it){if(it.g<=1)hgSel[it.u]=1;});openHero(heroFromStart);};
+  $('hgSelNone').onclick=function(){hgSel={};openHero(heroFromStart);};
+  $('hgSelGo').onclick=function(){if(selRisk&&!confirm('선택한 장비 중에 강화한 장비나 전설 이상 장비가 있어요. 모두 분해할까요?'))return;var r=hgSalvageSel();msg('🔨 선택 분해 '+r.n+'개: 강화석 +'+r.v,2500);openHero(heroFromStart);};};
  if(heroFromStart){showOverlay(x+'<p style="margin-top:12px"><button class="act big" id="pClose">닫기</button></p>');$('obox').classList.remove('startmode');$('pClose').onclick=function(){startScreen();};bind();}
  else openPanel(x,bind);}
 function hgCard(it,eq){var h=H(),G=HGRADE[it.g],st=itemStats(it),cmp='';
  if(!eq){var cur=h.eq[it.s];var cs=cur?itemStats(cur):{};var key=Object.keys(st)[0];var dv=st[key]-(cs[key]||0);cmp='<br><span style="color:'+(dv>=0?'#7f7':'#f88')+'">장착 대비 '+(dv>=0?'▲':'▼')+' '+Math.abs(dv).toFixed(1)+' ('+(cur?itemName(cur):'없음')+')</span>';}
- var c=hgEnhCost(it),maxed=it.p>=HMAXPLUS;
- return '<div class="gcard" style="border-color:'+G.c+'"><div class="h" style="color:'+G.c+'">'+itemName(it)+' <span style="font-size:11px">['+G.n+' · '+HSLOT_N[it.s]+' · '+it.w+'웨이브]</span></div><div class="d">'+statTxt(st)+cmp+'<br>강화 '+(maxed?'최대':'확률 '+Math.round(hgRate(it)*100)+'% · 실패 스택 '+(it.f||0)+'/'+PITY_N)+'</div>'+
+ var c=hgEnhCost(it),maxed=false,pk=!eq&&!!hgSel[it.u];
+ return '<div class="gcard'+(it.g===HG_SUP?' supreme':'')+(pk?' picked':'')+'" style="border-color:'+G.c+'"><div class="h" style="color:'+G.c+'">'+itemName(it)+' <span style="font-size:11px">['+G.n+' · '+HSLOT_N[it.s]+' · '+it.w+'웨이브]</span></div><div class="d">'+statTxt(st)+cmp+'<br>강화 확률 '+pctTxt(hgRate(it))+(hgPityOn(it)?' · 실패 스택 '+(it.f||0)+'/'+PITY_N:' · 확정 성공 없음')+'</div>'+
   (eq?'<button class="act" data-uneq="'+it.s+'">해제</button> ':'<button class="act" data-eq="'+it.u+'">장착</button> ')+
-  '<button class="act" data-hen="'+it.u+'"'+(maxed||S.stones<c?' disabled':'')+'>'+(maxed?'최대':'강화 ✨'+c)+'</button>'+(eq?'':' <button class="act" data-sal="'+it.u+'">분해 +'+hgSalvageValue(it)+'</button>')+'</div>';}
+  '<button class="act" data-hen="'+it.u+'"'+(maxed||S.stones<c?' disabled':'')+'>'+(maxed?'최대':'강화 ✨'+c)+'</button>'+(eq?'':' <button class="act" data-sal="'+it.u+'">분해 +'+hgSalvageValue(it)+'</button> <button class="act" data-pick="'+it.u+'">'+(pk?'☑ 선택됨':'☐ 선택')+'</button>')+'</div>';}
 
 /* ---------- map transition ---------- */
 var REFUND=0.85;
@@ -1172,14 +1200,16 @@ function rollRarity(src){var w=S.wave,r=Math.random(),pc,pr;
  if(src==='elite'){var ec=w<15?0.72:w<30?0.58:w<45?0.42:0.28,ee=w<15?0.04:w<30?0.10:w<45?0.18:0.30;return r<ec?'common':r<1-ee?'rare':'epic';}
  return r<0.60?'common':r<0.90?'rare':'epic';}
 function pickGear(rar){return GEAR_KEYS[Math.floor(Math.random()*GEAR_KEYS.length)];}
-function dropLoot(x,y,kind,src,rar){if(kind==='hgear'){var hi=hgMake(S.wave,src);S.loot.push({x:Math.max(20,Math.min(CW-20,x)),y:Math.max(20,Math.min(CH-20,y)),kind:'hgear',item:hi,t:0});ring(x,y,30,HGRADE[hi.g].c,0.6);return;}var id=kind==='gear'?pickGear():CONS_KEYS[Math.floor(Math.random()*CONS_KEYS.length)];
+function dropStone(x,y,n){S.loot.push({x:Math.max(20,Math.min(CW-20,x)),y:Math.max(20,Math.min(CH-20,y)),kind:'stone',n:n,t:0});ring(x,y,26,'#d9a6ff',0.5);}
+function dropLoot(x,y,kind,src,rar){if(kind==='hgear'){var hi=hgMake(S.wave,src);S.loot.push({x:Math.max(20,Math.min(CW-20,x)),y:Math.max(20,Math.min(CH-20,y)),kind:'hgear',item:hi,t:0});ring(x,y,hi.g===HG_SUP?60:30,HGRADE[hi.g].c,hi.g===HG_SUP?1.2:0.6);return;}var id=kind==='gear'?pickGear():CONS_KEYS[Math.floor(Math.random()*CONS_KEYS.length)];
  if(kind==='gear')rar=rar||rollRarity(src||'shop');
  S.loot.push({x:Math.max(20,Math.min(CW-20,x)),y:Math.max(20,Math.min(CH-20,y)),kind:kind,id:id,rar:rar,t:0});ring(x,y,30,kind==='gear'?RAR[rar].c:'#ffd75e',0.6);}
 function gearKey(g,r){return g+'|'+(r||'common');}
 function invAdd(g,r){var k=gearKey(g,r);S.gearInv[k]=(S.gearInv[k]||0)+1;}
 function gearLabel(g,r){return GEAR[g].e+' '+GEAR[g].name+(r&&r!=='common'?' ['+RAR[r].name+']':'');}
 function collectLoot(l){if(l.got)return;l.got=true;var nm;
- if(l.kind==='hgear'){hgAdd(l.item);if(l.item.g===2)grant('q16');nm=itemName(l.item);txt(l.x,l.y-18,'영웅 장비: '+nm,HGRADE[l.item.g].c,14);burst(l.x,l.y,HGRADE[l.item.g].c,16,110);AU.play('pickup');msg('🦸 영웅 장비 획득: ['+HGRADE[l.item.g].n+'] '+nm+' — 🦸 영웅 창에서 장착하세요.',3500);return;}
+ if(l.kind==='stone'){S.stones+=l.n;txt(l.x,l.y-18,'✨ 강화석 +'+l.n,'#d9a6ff',15);burst(l.x,l.y,'#d9a6ff',14,100);AU.play('pickup');refreshEnh();persistProg();return;}
+ if(l.kind==='hgear'){var salv=hgAdd(l.item);if(l.item.g===2)grant('q16');nm=itemName(l.item);if(salv>0){txt(l.x,l.y-18,'자동 분해 ✨+'+salv,'#d9a6ff',13);burst(l.x,l.y,'#d9a6ff',10,80);AU.play('sell');return;}txt(l.x,l.y-18,'영웅 장비: '+nm,HGRADE[l.item.g].c,14);burst(l.x,l.y,HGRADE[l.item.g].c,16,110);AU.play('pickup');if(l.item.g!==HG_SUP)msg('🦸 영웅 장비 획득: ['+HGRADE[l.item.g].n+'] '+nm+' — 🦸 영웅 창에서 장착하세요.',3500);return;}
  if(l.kind==='gear'){invAdd(l.id,l.rar);nm=gearLabel(l.id,l.rar);if(l.rar==='epic')grant('q16');}else{S.consInv[l.id]=(S.consInv[l.id]||0)+1;nm=CONS[l.id].e+' '+CONS[l.id].name;}
  txt(l.x,l.y-18,'획득: '+nm,'#ffe9a0',14);burst(l.x,l.y,'#ffe9a0',16,110);AU.play('pickup');msg('🎁 획득: '+nm+(l.kind==='gear'?' — Lv3 이상 타워의 🔧 장비에서 장착하세요.':' — 🎒 보관함에서 사용하세요.'),3500);refreshBag();persistProg();}
 function lootTick(dt){if(!S.loot.length)return;for(var k=0;k<S.loot.length;k++){var l=S.loot[k];l.t+=dt;if(l.t>4)collectLoot(l);}S.loot=S.loot.filter(function(l){return !l.got;});}
@@ -1694,8 +1724,8 @@ function render(){
  S.towers.forEach(drawTower);
  S.enemies.forEach(drawEnemy);
  drawHero();
- S.loot.forEach(function(l){var pu=1+0.12*Math.sin(S.t*6+l.x),cc=l.kind==='hgear'?HGRADE[l.item.g].c:l.kind==='gear'?(l.rar&&l.rar!=='common'?RAR[l.rar].c:GEAR[l.id].c):'#ffd75e';ctx.globalCompositeOperation='lighter';G(cc,l.x,l.y,Math.round(22*pu));ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle='#0b1230';ctx.strokeStyle=cc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(l.x,l.y,13*pu,0,7);ctx.fill();ctx.stroke();ctx.font='15px '+FONT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(l.kind==='hgear'?HSLOT_E[l.item.s]:l.kind==='gear'?GEAR[l.id].e:CONS[l.id].e,l.x,l.y+5);
+ S.loot.forEach(function(l){var pu=1+0.12*Math.sin(S.t*6+l.x),cc=l.kind==='stone'?'#d9a6ff':l.kind==='hgear'?gradeColor(l.item.g):l.kind==='gear'?(l.rar&&l.rar!=='common'?RAR[l.rar].c:GEAR[l.id].c):'#ffd75e';ctx.globalCompositeOperation='lighter';G(cc,l.x,l.y,Math.round(22*pu));ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='#0b1230';ctx.strokeStyle=cc;ctx.lineWidth=2;ctx.beginPath();ctx.arc(l.x,l.y,13*pu,0,7);ctx.fill();ctx.stroke();ctx.font='15px '+FONT;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(l.kind==='stone'?'✨':l.kind==='hgear'?(l.item.g===HG_SUP?'👑':HSLOT_E[l.item.s]):l.kind==='gear'?GEAR[l.id].e:CONS[l.id].e,l.x,l.y+5);
   ctx.strokeStyle='rgba(255,255,255,0.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(l.x,l.y,17,-1.57,-1.57+6.283*(1-l.t/4));ctx.stroke();});
  // projectiles
  S.projs.forEach(function(p){var an=Math.atan2(p.ty-p.y,p.tx-p.x);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(an);
@@ -1836,7 +1866,7 @@ function heroStartHtml(){var h=H(),st=heroStats(),n=0;HSLOTS.forEach(function(k)
  '<div style="margin-top:5px;font-size:13px"><b>조작 방식</b> '+Object.keys(HMODES).map(function(m){return '<button class="act smode" data-m="'+m+'" style="min-height:38px'+(heroMode()===m?';outline:3px solid #7fe0ff':'')+'">'+HMODES[m].name+'</button>';}).join(' ')+'<div class="muted" style="font-size:12px">'+HMODES[heroMode()].d+'</div></div>';}
 function startScreen(){
  var tg=ORDER.filter(function(k){return k!=='satellite';}).map(function(k){var d=TD[k];return '<div><b style="color:'+d.color+'">'+d.name+'</b> 💎'+d.cost+(d.unlock>1?' <span class="muted">('+d.unlock+'웨이브부터)</span>':'')+' — '+d.desc+'</div>';}).join('');
- var h='<div id="startBox"><h1 style="text-align:center;margin:4px 0">🚀 우주 디펜스 <span class="muted" style="font-size:14px">v1.8</span></h1>'+
+ var h='<div id="startBox"><h1 style="text-align:center;margin:4px 0">🚀 우주 디펜스 <span class="muted" style="font-size:14px">v1.9</span></h1>'+
   '<p style="text-align:center;margin:4px 0">은하 저편에서 몰려오는 적으로부터 행성 기지를 지켜내세요. 50웨이브를 버티면 승리!</p>'+
   '<div id="startFoot"><button class="act big" id="oStart">▶ 시작</button><div style="margin-top:8px" id="heroStart">'+heroStartHtml()+'</div><div style="margin-top:6px"><button class="act" id="bResetProg">🗑 진행 초기화</button></div></div>'+
   '<div class="sgrid">'+
@@ -1982,7 +2012,7 @@ newGame();fit();startScreen();requestAnimationFrame(frame);
 window.__SD={applyMap:applyMap,doMapChange:doMapChange,MAPS:MAPS,get curMap(){return curMap;},bossHp:bossHp,waveDef:waveDef,endWave:endWave,get S(){return S;},place:place,upgrade:upgrade,sell:sell,startWave:startWave,newGame:newGame,grid:grid,T:T,stat:stat,
  begin:function(){hideOverlay();S.started=true;},useItem:useItem,refreshSel:refreshSel,AU:AU,equip:equip,unequip:unequip,useCons:useCons,buyGear:buyGear,buyEnh:buyEnh,enhRate:enhRate,get enhLast(){return enhLast;},enhCost:enhCost,stoneGain:stoneGain,openEnh:openEnh,ENH:ENH,gearPrice:gearPrice,dropLoot:dropLoot,openGear:openGear,openBag:openBag,openShop:openShop,closePanel:closePanel,upCost:upCost,slots:slots,GEAR:GEAR,store:store,refreshItems:refreshItems,
  startCredits:startCredits,checkpoints:checkpoints,startAtWave:startAtWave,skipPrep:skipPrep,beginPrep:beginPrep,persistProg:persistProg,enhTotal:enhTotal,resetProgress:resetProgress,gameOver:gameOver,store:store,pityN:function(){return PITY_N;},
- snapTile:snapTile,setPend:setPend,confirmPend:confirmPend,nearTower:nearTower,get MOB(){return MOB;},H:H,heroStats:heroStats,castSkill:castSkill,heroOrder:heroOrder,hgMake:hgMake,hgAdd:hgAdd,hgEquip:hgEquip,hgEnhance:hgEnhance,hgSalvage:hgSalvage,hgRoll:hgRoll,heroGainXp:heroGainXp,openHero:openHero,chokeSpots:chokeSpots,preplace:preplace,heroSpawn:heroSpawn,xpNeed:xpNeed,
+ snapTile:snapTile,setPend:setPend,confirmPend:confirmPend,nearTower:nearTower,get MOB(){return MOB;},H:H,heroStats:heroStats,castSkill:castSkill,heroOrder:heroOrder,hgMake:hgMake,hgAdd:hgAdd,hgEquip:hgEquip,hgEnhance:hgEnhance,hgSalvage:hgSalvage,hgRoll:hgRoll,hgRate:hgRate,hgEnhCost:hgEnhCost,hgSalvageSel:hgSalvageSel,get hgSel(){return hgSel;},set hgSel(v){hgSel=v;},collectLoot:collectLoot,dropStone:dropStone,HGRADE:HGRADE,hgSalvageValue:hgSalvageValue,heroGainXp:heroGainXp,openHero:openHero,chokeSpots:chokeSpots,preplace:preplace,heroSpawn:heroSpawn,xpNeed:xpNeed,
  sim:function(sec,auto,ai){var n=Math.round(sec*30);for(var q=0;q<n&&!S.over;q++){if(auto&&!S.running&&!S.over){if(ai)ai();startWave();}update(1/30);}return {wave:S.wave,hp:S.hp,money:S.money,over:S.over,won:S.won,running:S.running};}};
 })();
 </script>
