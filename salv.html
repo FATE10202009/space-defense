@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>v1.9 test</title>
+<style>body{margin:0;background:#333;color:#fff;font:13px sans-serif}.w{padding:6px 8px}iframe{border:0;display:block;background:#000}.ok{color:#9f9}.ng{color:#f88}</style></head><body>
+<div class="w" id="out">시험 중…</div>
+<script>
+var q=new URLSearchParams(location.search),ref=q.get('ref')||'feat/salvage-supreme-endless',sz=(q.get('s')||'1280x800').split('x'),ui=q.get('ui')||'hero';
+var f=document.createElement('iframe');f.width=sz[0];f.height=sz[1];f.src='https://raw.githack.com/FATE10202009/space-defense/'+ref+'/index.html?t='+Date.now();document.body.appendChild(f);
+var out=document.getElementById('out'),res=[];function ck(n,c,x){res.push('<span class="'+(c?'ok':'ng')+'">'+(c?'✔ ':'✘ ')+n+(x!=null?' ('+x+')':'')+'</span>');}
+f.onload=function(){setTimeout(function(){try{var D=f.contentDocument,W=f.contentWindow;var b=D.getElementById('oStart');if(b)b.click();setTimeout(function(){try{run(W,D);}catch(e){out.innerHTML='오류: '+e.message+'<br>'+res.join('<br>');}},900);}catch(e){out.textContent='start 오류: '+e.message;}},900);};
+function run(W,D){var SD=W.__SD,S=SD.S,h=SD.H();
+ ck('버전 표시 v1.9',D.getElementById('ver').textContent==='v1.9');
+ ck('등급 6개, 6번째 지존',SD.HGRADE.length===6&&SD.HGRADE[5].n==='지존');
+ h.inv=[];h.eq={weapon:null,armor:null,acc:null,core:null};SD.store.autoSalv=true;
+ var w=SD.hgMake(20,'boss',3);w.s='weapon';h.inv.push(w);SD.hgEquip(w.u);
+ var s0=S.stones,a=SD.hgMake(20,'boss',1);a.s='weapon';var r=SD.hgAdd(a);
+ ck('장착(전설)보다 낮은 희귀 무기 → 자동 분해',r>0&&h.inv.length===0&&S.stones===s0+r,'강화석 +'+r);
+ var c=SD.hgMake(20,'boss',3);c.s='weapon';ck('같은 등급(전설) 무기 → 보관',SD.hgAdd(c)===0&&h.inv.length===1);
+ var d=SD.hgMake(20,'boss',4);d.s='weapon';ck('더 높은 등급(신화) → 보관',SD.hgAdd(d)===0&&h.inv.length===2);
+ var e=SD.hgMake(20,'boss',0);e.s='armor';ck('빈 부위(갑옷) 일반 → 보관',SD.hgAdd(e)===0&&h.inv.length===3);
+ SD.store.autoSalv=false;var g=SD.hgMake(20,'boss',0);g.s='weapon';ck('자동 분해 끔 → 낮아도 보관',SD.hgAdd(g)===0&&h.inv.length===4);SD.store.autoSalv=true;
+ var rnd=W.Math.random;W.Math.random=function(){return 0.000005;};var gr=SD.hgRoll(1,'normal');W.Math.random=rnd;ck('0.001% 아래 값이면 지존',gr===5);
+ W.Math.random=function(){return 0.00002;};var gr2=SD.hgRoll(1,'normal');W.Math.random=rnd;ck('0.002%면 지존 아님',gr2!==5,'등급 '+gr2);
+ var n5=0;for(var i=0;i<20000;i++)if(SD.hgRoll(80,'boss')===5)n5++;ck('2만 번 굴려 지존 0~3개',n5<=3,n5+'개');
+ var sp=SD.hgMake(70,'boss',5);sp.s='acc';sp.p=12;h.inv.push(sp);
+ // rates
+ var t={p:9,f:3,g:4};ck('+9 실패 3번 → 확정 성공',SD.hgRate(t)===1);
+ t={p:10,f:3,g:4};ck('+10 실패 3번이어도 확정 없음',Math.abs(SD.hgRate(t)-0.08)<1e-9,(SD.hgRate(t)*100).toFixed(1)+'%');
+ ck('+15 확률',Math.abs(SD.hgRate({p:15,g:4})-0.0262144)<1e-6,(SD.hgRate({p:15,g:4})*100).toFixed(2)+'%');
+ ck('+30 최저 0.5%',SD.hgRate({p:30,g:4})===0.005);
+ ck('비용 신화 +10/+15/+20',SD.hgEnhCost({p:10,g:4})===60&&SD.hgEnhCost({p:15,g:4})===212&&SD.hgEnhCost({p:20,g:4})===682,SD.hgEnhCost({p:10,g:4})+'/'+SD.hgEnhCost({p:15,g:4})+'/'+SD.hgEnhCost({p:20,g:4}));
+ S.stones=100000;var x=SD.hgMake(30,'boss',4);x.s='core';x.p=10;x.f=0;h.inv.push(x);
+ var r1=SD.hgEnhance(x.u,false);ck('+10에서 실패 → 실패 스택 안 쌓임',r1&&!r1.ok&&x.f===0&&x.p===10);
+ var r2=SD.hgEnhance(x.u,true);ck('+10 성공 → +11 (최대 없음)',r2&&r2.ok&&x.p===11);
+ x.p=40;var r3=SD.hgEnhance(x.u,true);ck('+40에서도 강화 가능',r3&&x.p===41);
+ // selection salvage
+ var before=h.inv.length,st0=S.stones;SD.hgSel={};SD.hgSel[e.u]=1;SD.hgSel[g.u]=1;var rs=SD.hgSalvageSel();
+ ck('선택 2개 분해',rs.n===2&&h.inv.length===before-2&&S.stones===st0+rs.v,'강화석 +'+rs.v);
+ // stone capsule
+ var st1=S.stones;S.loot=[];SD.dropStone(300,300,7);var L=S.loot[0];ck('강화석 캡슐 생김',L&&L.kind==='stone'&&L.n===7);SD.collectLoot(L);ck('캡슐 획득 → 강화석 +7',S.stones===st1+7);
+ S.stones=1234;SD.persistProg();
+ // for UI: add a few items and select some
+ [0,1,2,1,0].forEach(function(gg,i){var it=SD.hgMake(25,'elite',gg);it.s=['weapon','armor','acc','core','weapon'][i];h.inv.push(it);});
+ SD.hgSel={};h.inv.forEach(function(it){if(it.g<=1)SD.hgSel[it.u]=1;});
+ SD.store.autoSalv=true;
+ if(ui==='hero')SD.openHero(false);
+ out.innerHTML=res.join('<br>');}
+</script></body></html>
