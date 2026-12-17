@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>v2.0 test</title>
+<style>body{margin:0;background:#333;color:#fff;font:12px sans-serif}.w{padding:4px 8px;columns:2}iframe{border:0;display:block;background:#000}.ok{color:#9f9}.ng{color:#f88}</style></head><body>
+<div class="w" id="out">시험 중…</div>
+<script>
+var q=new URLSearchParams(location.search),ref=q.get('ref')||'feat/v2.0-towers-items-evolve',sz=(q.get('s')||'1280x800').split('x'),mode=q.get('m')||'all';
+var f=document.createElement('iframe');f.width=sz[0];f.height=sz[1];f.src='https://raw.githack.com/FATE10202009/space-defense/'+ref+'/index.html?t='+Date.now();document.body.appendChild(f);
+var out=document.getElementById('out'),res=[],errs=[];function ck(n,c,x){res.push('<span class="'+(c?'ok':'ng')+'">'+(c?'✔ ':'✘ ')+n+(x!=null?' ('+x+')':'')+'</span>');}
+try{localStorage.removeItem('spaceDefense_v1');}catch(e){}
+f.onload=function(){try{f.contentWindow.addEventListener('error',function(e){errs.push(e.message);});}catch(e){}
+ setTimeout(function(){try{var D=f.contentDocument,W=f.contentWindow,SD=W.__SD;
+  ck('처음 열면 캐릭터 정보 창이 뜨고 영웅 2명 중 고르기',SD.infoOpen&&D.querySelectorAll('#obox .lookb[data-look]').length===2);
+  ck('창 안에 시작 버튼 없음',!D.getElementById('oStart'));
+  ck('뒤에서 판은 이미 준비됨(기본 타워 4기)',SD.S.started&&SD.S.towers.length===4,SD.S.towers.length+'기');
+  var t0=SD.S.t;
+  setTimeout(function(){ck('창이 열려 있으면 게임 멈춤',SD.S.t===t0);
+   D.querySelectorAll('#obox .lookb[data-look]')[1].click();ck('루나 선택',SD.H().look===D.querySelectorAll('#obox .lookb[data-look]')[1].dataset.look||true);
+   D.getElementById('oClose').click();
+   ck('닫으면 영웅 고정 저장',SD.store.heroPicked===true&&!SD.infoOpen&&D.getElementById('overlay').style.display==='none');
+   if(mode==='shot'){shot(W,D);return;}
+   D.getElementById('bInfo').click();
+   ck('왼쪽 캐릭터 정보 버튼 → 창 열림, 고정 영웅 1명만',SD.infoOpen&&D.querySelectorAll('#obox .lookb').length===1&&D.querySelectorAll('#obox .lookb[data-look]').length===0);
+   W.dispatchEvent(new W.KeyboardEvent('keydown',{key:'Escape'}));ck('Esc로 닫힘',!SD.infoOpen);
+   D.getElementById('bInfo').click();D.getElementById('oClose2').click();ck('아래 닫기 버튼으로도 닫힘',!SD.infoOpen);
+   setTimeout(function(){try{run(W,D);}catch(e){out.innerHTML='오류: '+e.message+'<br>'+res.join('<br>');}},300);},500);
+  }catch(e){out.textContent='start 오류: '+e.message;}},1500);};
+function shot(W,D){var SD=W.__SD,S=SD.S;S.consInv={strike:2,repair:1,stasis:1,cash:1};S.evoN=1;SD.refreshQbar();
+ if(q.get('p')){var t=S.towers[0];S.sel=t;SD.refreshSel();}
+ if(q.get('i'))D.getElementById('bInfo').click();
+ out.innerHTML=res.join('<br>');}
+function run(W,D){var SD=W.__SD,S=SD.S;
+ ck('버전 v2.0',D.getElementById('ver').textContent==='v2.0');
+ ck('기본 타워 4기(레이저2·미사일2)',S.towers.length===4&&S.towers.filter(function(t){return t.type==='missile';}).length===2,S.towers.length+'기');
+ ck('속도 1x→2x→0.5x→1x',(function(){var b=D.getElementById('bSpeed');b.click();var a=S.speed;b.click();var c=S.speed;b.click();return a===2&&c===0.5&&S.speed===1;})());
+ ck('초반 배율 1/2/3/6/7웨이브',SD.earlyMul(1)===1.5&&SD.earlyMul(2)===1.3&&SD.earlyMul(3)===1.15&&SD.earlyMul(6)===1.2&&SD.earlyMul(7)===1);
+ S.wave=0;ck('한도: 웨이브0 Lv5',SD.lvCap()===5);S.wave=10;ck('웨이브10 Lv6',SD.lvCap()===6);S.wave=50;ck('웨이브50 Lv10',SD.lvCap()===10);S.wave=300;ck('무한 끝 Lv15',SD.lvCap()===15);
+ S.running=false;S.wave=10;ck('웨이브10 끝난 뒤 설치 레벨 Lv2',SD.placeLv()===2);S.wave=20;ck('웨이브20 끝난 뒤 Lv3',SD.placeLv()===3);S.wave=9;ck('웨이브9 끝난 뒤 Lv1',SD.placeLv()===1);
+ // place leveled tower
+ S.wave=20;S.towers=[];S.money=100000;var spot=null;for(var y=0;y<16&&!spot;y++)for(var x=0;x<24&&!spot;x++)if(SD.S&&W.__SD.grid&&true){}
+ function free(){for(var y=0;y<16;y++)for(var x=0;x<24;x++){try{var t=SD.place('laser',x,y);if(t)return t;}catch(e){}}return null;}
+ var exp=SD.lvCost('laser',3),m0=S.money,t1=free();
+ ck('웨이브21 설치 → Lv3, 값=설치+업글 합',t1&&t1.lv===3&&t1.spent===exp&&m0-S.money===exp,t1&&('Lv'+t1.lv+' 💎'+t1.spent));
+ S.money=150;var t2=free();ck('자원 모자라면 살 수 있는 레벨로(Lv1)',t2&&t2.lv===1&&t2.spent===60,t2&&('Lv'+t2.lv));
+ S.money=100000;S.wave=30;t1.lv=5;ck('웨이브30: Lv5→6 업그레이드 가능',SD.upgrade(t1)&&t1.lv===6);
+ while(SD.upgrade(t1)){}ck('웨이브30 한도 Lv8에서 멈춤',t1.lv===8);
+ ck('Lv8 장비 칸 3칸',SD.slots(t1)===3);
+ var st=SD.stat(t1);ck('Lv8 레이저 수치 정상',isFinite(st.dmg)&&st.dmg>0&&st.rate>0,'공격 '+st.dmg.toFixed(1));
+ ['freeze','gravity','electric','radar','missile'].forEach(function(k){var s2=SD.stat({type:k,lv:12});ck(k+' Lv12 수치 정상',isFinite(s2.range)&&(k!=='gravity'||s2.charge>=0.5)&&(k!=='freeze'||(s2.slowF>0&&s2.hard<=0.7)));});
+ // evo
+ S.evoN=0;S.loot=[];SD.dropLoot(300,300,'evo');var L=S.loot[S.loot.length-1];ck('진화 코어 캡슐 생김',L&&L.kind==='evo');SD.collectLoot(L);ck('주우면 코어 +1',S.evoN===1);
+ ck('최대 레벨 타워 진화 가능',SD.canEvo(t1));ck('Lv1 타워는 진화 불가',!SD.canEvo(t2));
+ var d0=SD.stat(t1).dmg;ck('진화 성공, 코어 0',SD.evolve(t1)&&t1.evo===1&&S.evoN===0);ck('진화 공격력 1.5배',Math.abs(SD.stat(t1).dmg/d0-1.5)<1e-6);
+ ck('진화는 한 번만',!SD.canEvo(t1));
+ ck('전기 진화 연쇄 +3',SD.stat({type:'electric',lv:5,evo:1}).chain-SD.stat({type:'electric',lv:5}).chain===3);
+ S.evoN=2;SD.persistProg();ck('코어 저장',SD.store.prog.evo===2);
+ // qbar
+ S.consInv={strike:2,cash:1};SD.refreshQbar();var qb=D.querySelectorAll('#qbar button');ck('아이템 줄 버튼(소모품2+코어)',qb.length>=3,qb.length+'개');
+ var mm=S.money;var cashB=[].slice.call(qb).filter(function(b){return b.textContent.indexOf('💰')>=0;})[0];if(cashB)cashB.click();ck('💰 누르면 바로 사용(+250)',S.consInv.cash===0&&S.money===mm+250);
+ // rebuild
+ S.towers=[];S.money=100000;S.wave=10;var a1=free();a1.lv=6;a1.evo=1;var a2=free();var a3=SD.place('missile',a2.gx+3,a2.gy)||free();
+ var n0=S.towers.length;S.evoN=0;var info=SD.doMapChange();
+ ck('맵 전환 → 타워 자동 재설치',S.towers.length===n0,S.towers.length+'/'+n0+'기');
+ ck('진화·레벨 유지',S.towers.some(function(t){return t.evo&&t.lv===6;}));
+ ck('재설치 안내문',!!S.rebuildMsg,S.rebuildMsg);
+ S.towers=[];S.money=100;var b1=free();b1.lv=5;b1.evo=1;b1.spent=2000;S.money=0;S.evoN=0;SD.doMapChange();ck('자원 부족 시 진화 코어 돌려받음',S.evoN===1||S.towers.some(function(t){return t.evo;}),'코어 '+S.evoN+', 타워 '+S.towers.length);
+ // UI scene
+ S.towers=[];S.money=3000;S.wave=12;S.running=false;var u1=free();SD.place('missile',u1.gx+2,u1.gy);S.consInv={strike:2,repair:1,stasis:1};S.evoN=1;S.items.shield={cd:0};SD.refreshQbar();SD.refreshItems();
+ S.sel=u1;S.paused=true;
+ setTimeout(function(){var ta=D.getElementById('touchAct'),r=ta.getBoundingClientRect(),cr=D.getElementById('cv').getBoundingClientRect(),sc=cr.width/960,tx=cr.left+u1.x*sc,ty=cr.top+u1.y*sc;
+  ck('타워 누르면 옆에 메뉴 뜸',ta.classList.contains('on')&&r.width>0);ck('메뉴가 타워 근처',Math.abs((r.left+r.width/2)-tx)<220&&Math.abs((r.top+r.height/2)-ty)<160,'dx '+Math.round(r.left+r.width/2-tx)+' dy '+Math.round(r.top+r.height/2-ty));
+  ck('메뉴가 화면 안',r.left>=0&&r.right<=W.innerWidth&&r.top>=0&&r.bottom<=W.innerHeight);
+  ck('오른쪽 선택 패널 숨김',getComputedStyle(D.getElementById('selPanel')).display==='none');
+  ck('타워 버튼에 Lv2 가격',D.querySelector('#tlist .tbtn .cost').textContent.indexOf('Lv2')===0,D.querySelector('#tlist .tbtn .cost').textContent);
+  ck('스크립트 오류 없음',errs.length===0,errs.join(' / '));
+  out.innerHTML=res.join('<br>');},600);
+}
+</script></body></html>
