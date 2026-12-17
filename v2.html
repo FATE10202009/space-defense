@@ -69,7 +69,7 @@ function run(W,D){var SD=W.__SD,S=SD.S;
   ck('타워 누르면 옆에 메뉴 뜸',ta.classList.contains('on')&&r.width>0);ck('메뉴가 타워 근처',Math.abs((r.left+r.width/2)-tx)<220&&Math.abs((r.top+r.height/2)-ty)<160,'dx '+Math.round(r.left+r.width/2-tx)+' dy '+Math.round(r.top+r.height/2-ty));
   ck('메뉴가 화면 안',r.left>=0&&r.right<=W.innerWidth&&r.top>=0&&r.bottom<=W.innerHeight);
   ck('오른쪽 선택 패널 숨김',getComputedStyle(D.getElementById('selPanel')).display==='none');
-  ck('타워 버튼에 Lv2 가격',D.querySelector('#tlist .tbtn .cost').textContent.indexOf('Lv2')===0,D.querySelector('#tlist .tbtn .cost').textContent);
+  ck('타워 버튼에 Lv2 가격',D.querySelector('#tlist .tbtn .cost').textContent.indexOf('Lv2')===0&&!!D.querySelector('#tlist .tbtn .cost .lv'),D.querySelector('#tlist .tbtn .cost').textContent);
   ck('스크립트 오류 없음',errs.length===0,errs.join(' / '));
   out.innerHTML=res.join('<br>');},600);
 }
