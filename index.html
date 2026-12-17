@@ -1213,9 +1213,8 @@ function rebuildTowers(old){
  old.forEach(function(o){
   if(!avail(o.type)){lost++;if(o.evo)evoBack++;return;}
   var sp=pick(),lv=Math.min(o.lv,lvCap()),t=null;
-  if(!o.evo)while(lv>1&&lvCost(o.type,lv)>o.spent)lv--;
-  if(sp&&S.money>=TD[o.type].cost)t=place(o.type,sp.x,sp.y,lv);
-  if(!t&&sp&&o.evo){var m0=S.money;S.money=lvCost(o.type,lv);t=place(o.type,sp.x,sp.y,lv);S.money=m0;if(t)t.spent=o.spent;}
+  if(o.evo&&sp){var m0=S.money;S.money=lvCost(o.type,lv);t=place(o.type,sp.x,sp.y,lv);S.money=t?Math.max(0,m0-o.spent):m0;if(t)t.spent=o.spent;}
+  else{while(lv>1&&lvCost(o.type,lv)>o.spent)lv--;if(sp&&S.money>=TD[o.type].cost)t=place(o.type,sp.x,sp.y,lv);}
   if(!t){lost++;if(o.evo)evoBack++;return;}
   for(var j=0;j<sp.ix.length;j++)cov[sp.ix[j]]++;
   if(o.evo)t.evo=1;t.warm=0;
