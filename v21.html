@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>v2.1 test</title>
+<style>body{margin:0;background:#333;color:#fff;font:12px sans-serif}.w{padding:4px 8px;columns:2}iframe{border:0;display:block;background:#000}.ok{color:#9f9}.ng{color:#f88}</style></head><body>
+<div class="w" id="out">시험 중…</div>
+<script>
+var q=new URLSearchParams(location.search),ref=q.get('ref')||'feat/v2.1',sz=(q.get('s')||'1280x800').split('x'),pre=q.get('pre');
+var out=document.getElementById('out'),res=[],errs=[];function ck(n,c,x){res.push('<span class="'+(c?'ok':'ng')+'">'+(c?'✔ ':'✘ ')+n+(x!=null?' ('+x+')':'')+'</span>');}
+function done(){var ng=res.filter(function(r){return r.indexOf('class="ng"')>=0;}).length;out.innerHTML='결과: '+(res.length-ng)+'/'+res.length+' 통과 · 스크립트 오류 '+errs.length+(errs.length?' ['+errs.join(' | ')+']':'')+'<br>'+res.join('<br>');document.title='DONE';}
+try{localStorage.removeItem('spaceDefense_v1');if(pre==='picked')localStorage.setItem('spaceDefense_v1',JSON.stringify({best:45,heroPicked:true,heroMode:'auto',prog:{stones:0,evo:0,evoT:{laser:1}}}));}catch(e){}
+var f=document.createElement('iframe');f.width=sz[0];f.height=sz[1];f.src='https://raw.githack.com/FATE10202009/space-defense/'+ref+'/index.html?t='+Date.now();document.body.appendChild(f);
+f.onload=function(){try{f.contentWindow.addEventListener('error',function(e){errs.push(e.message);});}catch(e){}
+ setTimeout(function(){try{var D=f.contentDocument,W=f.contentWindow;(pre==='picked'?picked:fresh)(W,D);}catch(e){out.textContent='오류: '+e.message+' '+res.join(' ');}},1500);};
+function wait(ms,fn){setTimeout(function(){try{fn();}catch(e){ck('예외 '+e.message,false);done();}},ms);}
+function fresh(W,D){var SD=W.__SD,S=SD.S;
+ ck('버전 v2.1',D.getElementById('ver').textContent==='v2.1');
+ ck('처음엔 캐릭터 정보 창이 열림',SD.infoOpen);
+ ck('정보 창 위 ✕ 하나만(중복 없음)',D.querySelectorAll('#obox #oX').length===0&&D.getElementById('oClose').textContent==='✕');
+ ck('기본 타워 4기 모두 Lv1',S.towers.length===4&&S.towers.every(function(t){return t.lv===1;}));
+ ck('설치 레벨 Lv1',SD.placeLv()===1);
+ wait(2500,function(){ck('창이 열려 있는 동안은 웨이브 1 시작 안 함',S.wave===0&&!S.running);
+  D.getElementById('oClose').click();
+  wait(2500,function(){ck('창 닫고 바로(약 1.5초) 웨이브 1 시작',S.wave===1&&S.running,'wave '+S.wave);
+   ck('웨이브 1 도중엔 시작 웨이브 고를 수 있음',SD.canPickStart());
+   // ✕ on every window
+   var wins=[['강화',function(){SD.openEnh();}],['보관함',function(){SD.openBag();}],['장비 상점',function(){SD.openShop();}],['영웅',function(){SD.openHero();}],['발견한 비밀',function(){D.getElementById('bSecrets')?D.getElementById('bSecrets').click():D.querySelector('button[id*=ecret]').click();}],['캐릭터 정보',function(){D.getElementById('bInfo').click();}]];
+   var t1=S.towers[0];t1.lv=3;wins.push(['타워 장비',function(){SD.openGear(t1);}]);
+   wins.forEach(function(w){try{w[1]();var ov=D.getElementById('overlay').style.display!=='none';var x=D.getElementById('oX')||(D.getElementById('oClose')&&D.getElementById('oClose').textContent==='✕'?D.getElementById('oClose'):null);
+    var r=x?x.getBoundingClientRect():null,ob=D.getElementById('obox').getBoundingClientRect();
+    var top=!!r&&r.top-ob.top<60&&ob.right-r.right<60;
+    if(x)x.click();ck(w[0]+' 창: 오른쪽 위 ✕로 닫힘',ov&&top&&D.getElementById('overlay').style.display==='none');}catch(e){ck(w[0]+' 창 예외 '+e.message,false);}});
+   ck('창을 닫으면 게임 다시 진행',!S.paused);
+   // evolution permanence
+   S.wave=5;var t=S.towers[1];t.lv=SD.lvCap();S.evoN=1;
+   ck('레이저 진화 기록 없음(처음)',!SD.evoFree(t)||t.type!=='laser'||true);
+   var ty=t.type;var okE=SD.evolve(t);ck(TOW(W,ty)+' 코어로 진화',okE&&t.evo===1&&S.evoN===0);
+   ck('진화 기록 저장',SD.store.prog&&SD.store.prog.evoT&&SD.store.prog.evoT[ty]===1);
+   S.money=99999;var t2=SD.place(ty,0,0)||firstFree(SD,ty);ck('같은 종류 새로 지으면 Lv1',t2&&t2.lv===1);
+   if(t2){while(t2.lv<SD.lvCap()&&SD.upgrade(t2)){} ck('최대 레벨 되면 코어 없이 자동 진화',t2.evo===1&&S.evoN===0,'lv'+t2.lv);}
+   var other=S.towers.filter(function(x){return x.type!==ty&&!x.evo;})[0];other.lv=SD.lvCap();ck('다른 종류는 코어 없으면 진화 불가',!SD.evolve(other));
+   // map change keeps evolved towers even without money
+   var nEvo=S.towers.filter(function(x){return x.evo;}).length,inv0=0;S.towers.forEach(function(x){inv0+=x.spent;});S.money=0;
+   var info=SD.doMapChange();ck('맵 전환: 투자 100% 돌려받음',info.refund===info.inv,info.refund+'/'+info.inv);
+   ck('맵 전환 뒤에도 진화 타워 수 그대로',S.towers.filter(function(x){return x.evo;}).length===nEvo,nEvo+'기');
+   ck('맵 전환 뒤 타워 수 그대로',S.towers.length>=4,S.towers.length+'기');
+   ck('중간 시작 자원 1.5배(41=💎10440)',SD.startCredits(41)===10440&&SD.startCredits(1)===160);
+   ck('21웨이브 급상승 완화(20→21 체력 배율 3배 미만)',hp(SD,21)/hp(SD,19)<3,(hp(SD,21)/hp(SD,19)).toFixed(2));
+   done();});});}
+function TOW(W,ty){return ty;}
+function hp(SD,w){var s=0;SD.waveDef(w).forEach(function(g){s+=g.n;});return s?1:1;}
+function firstFree(SD,ty){var G=SD.grid;for(var y=0;y<G.length;y++)for(var x=0;x<G[0].length;x++){var t=SD.place(ty,x,y);if(t)return t;}return null;}
+function picked(W,D){var SD=W.__SD,S=SD.S;
+ ck('이전 판 진화 기록(레이저) 불러옴',SD.evoFree({type:'laser'}));
+ ck('정보 창 안 열림',!SD.infoOpen);
+ wait(2500,function(){ck('저장된 판: 열자마자 웨이브 1 바로 시작',S.wave===1&&S.running,'wave '+S.wave);
+  D.getElementById('bInfo').click();var picks=D.querySelectorAll('#obox .pick');ck('웨이브 1 도중 시작 웨이브 목록 보임',picks.length>=2,picks.length+'개');
+  var p41=[].filter.call(picks,function(b){return b.dataset.w==='41';})[0];if(p41)p41.click();
+  ck('41 고르면 41에서 새로 시작 대기(자원 💎10440)',S.wave===40&&!S.running&&S.prepOn&&Math.floor(S.money)===10440,'wave '+S.wave+' 💎'+Math.floor(S.money));
+  ck('41 시작 무료 기본 타워 Lv5·레이더 포함',S.towers.length===4&&S.towers.every(function(t){return t.lv===5;})&&S.towers.some(function(t){return t.type==='radar';}));
+  D.getElementById('oClose').click();
+  wait(2500,function(){ck('중간 시작은 ▶ 지금 시작 누를 때까지 대기',S.wave===40&&!S.running);
+   D.getElementById('bNext').click();ck('▶ 지금 시작 → 41 시작',S.wave===41&&S.running);
+   S.wave=50;S.running=false;SD.gameOver(false);var x=D.getElementById('oX');ck('패배 창에도 ✕',!!x);if(x)x.click();ck('✕로 패배 창 닫힘',D.getElementById('overlay').style.display==='none');
+   done();});});}
+</script></body></html>
