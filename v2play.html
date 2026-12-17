@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>v2 play</title><style>body{margin:0;background:#333;color:#fff;font:13px sans-serif}iframe{border:0;display:block}</style></head><body><div id="out">플레이 시험 중…</div>
+<script>
+var q=new URLSearchParams(location.search),ref=q.get('ref');try{localStorage.removeItem('spaceDefense_v1');}catch(e){}
+var f=document.createElement('iframe');f.width=1280;f.height=800;f.src='https://raw.githack.com/FATE10202009/space-defense/'+ref+'/index.html?t='+Date.now();document.body.appendChild(f);
+var errs=[],out=document.getElementById('out');
+f.onload=function(){var W=f.contentWindow,D=f.contentDocument;W.addEventListener('error',function(e){errs.push(e.message+' @'+e.lineno);});
+ setTimeout(function(){var SD=W.__SD,S=SD.S;D.getElementById('oClose').click();
+  S.money=5000;S.evoN=4;S.towers.forEach(function(t){t.lv=5;SD.evolve(t);});
+  ['freeze','gravity','electric'].forEach(function(k,i){});
+  D.getElementById('bNext').click();S.speed=2;var w0=S.wave,t0=Date.now();
+  var iv=setInterval(function(){S=SD.S;out.textContent='웨이브 '+S.wave+' · 처치 '+S.kills+' · 체력 '+S.hp+' · 진화 '+S.towers.filter(function(t){return t.evo;}).length+' · 오류 '+errs.length+' '+errs.slice(0,3).join(' / ');
+   if(S.wave>=4||Date.now()-t0>60000){clearInterval(iv);out.textContent='끝: '+out.textContent;}},1000);},1500);};
+</script></body></html>
