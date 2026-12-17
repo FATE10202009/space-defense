@@ -52,7 +52,7 @@ function picked(W,D){var SD=W.__SD,S=SD.S;
  ck('정보 창 안 열림',!SD.infoOpen);
  wait(2500,function(){ck('저장된 판: 열자마자 웨이브 1 바로 시작',S.wave===1&&S.running,'wave '+S.wave);
   D.getElementById('bInfo').click();var picks=D.querySelectorAll('#obox .pick');ck('웨이브 1 도중 시작 웨이브 목록 보임',picks.length>=2,picks.length+'개');
-  var p41=[].filter.call(picks,function(b){return b.dataset.w==='41';})[0];if(p41)p41.click();
+  var p41=[].filter.call(picks,function(b){return b.dataset.w==='41';})[0];if(p41)p41.click();S=SD.S;
   ck('41 고르면 41에서 새로 시작 대기(자원 💎10440)',S.wave===40&&!S.running&&S.prepOn&&Math.floor(S.money)===10440,'wave '+S.wave+' 💎'+Math.floor(S.money));
   ck('41 시작 무료 기본 타워 Lv5·레이더 포함',S.towers.length===4&&S.towers.every(function(t){return t.lv===5;})&&S.towers.some(function(t){return t.type==='radar';}));
   D.getElementById('oClose').click();
