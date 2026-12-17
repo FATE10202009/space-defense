@@ -1935,8 +1935,8 @@ function chokeSpots(n){
  return out;
 }
 function preplace(){
- var sp=chokeSpots(4),types=['laser','missile','laser','missile'];
- sp.forEach(function(p,i){var ty=types[i],c=lvCost(ty,placeLv());S.money+=c;var t=place(ty,p.x,p.y);if(t){t.free=1;}else S.money-=c;});
+ var w0=S.wave+1,pl=Math.max(1,Math.min(lvCap(),1+Math.floor((w0-1)/10))),sp=chokeSpots(4),types=w0>=8&&avail('radar')?['laser','missile','radar','missile']:['laser','missile','laser','missile'];
+ sp.forEach(function(p,i){var ty=types[i],c=lvCost(ty,pl);S.money+=c;var t=place(ty,p.x,p.y,pl);if(t){t.free=1;}else S.money-=c;});
  S.builtSince=0;
 }
 function heroFixHtml(){var L=heroLook(),k=H().look;return '<div class="lookpick"><div class="lookb on" style="--lc:'+L.color+'">'+(HPORT[k]?'<img src="'+HPORT[k]+'" alt="">':'<canvas data-por="'+k+'" width="220" height="260"></canvas>')+'<span>'+L.name+'</span></div></div>';}
