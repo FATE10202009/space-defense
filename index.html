@@ -206,13 +206,39 @@ body.mob.mobw #itemPanel .items{flex-wrap:wrap}
 body.mob.mobw #placeBar.on{top:0;bottom:0;left:auto;right:0;width:var(--colw,150px);flex-direction:column;justify-content:center;border-top:none;border-left:2px solid #4a6ad0;padding:6px}
 body.mob.mobw #placeBar button{width:100%;min-width:0;min-height:64px}
 body.mob.mobw #pbInfo{max-width:none}
+
+/* v2.3 mobile UI: menu, item bar out of map, price-free buttons, compact tower menu */
+#bMenu,#mobMenu{display:none}
+body.mob #bMenu{display:inline-block}
+body.mob.mobw #bMenu{grid-column:1/-1}
+body.mob #hud label.chk{display:none!important}
+body.mob #hud .snd{display:none!important}
+body.mob #hud .stat:nth-child(4){display:flex}body.mob #hud .stat:nth-child(5){display:none}
+#mobMenu.on{display:grid}
+#mobMenu{position:fixed;z-index:60;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:#0b1230f7;border:1px solid #4a6ad0;border-radius:12px;box-shadow:0 6px 24px #000c;width:236px}
+#mobMenu button.act{position:static;width:100%;min-width:0;min-height:42px;margin:0;padding:2px 6px;font-size:13px;white-space:nowrap;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;line-height:1.1;border-radius:8px;background:#121b3d;border-color:#2b3f80}
+#mobMenu .tx{display:inline!important}
+#mobMenu #bInfo .e{font-size:16px}#mobMenu #bInfo .t{font-size:13px;margin:0;color:inherit}#mobMenu #bInfo br{display:none}
+#mobMenu #bSound::after{content:' 소리'}#mobMenu #bZoom::after{content:' 확대'}#mobMenu #bFull::after{content:' 전체화면'}
+body.mob #hud #qbar{position:static;flex-direction:row;flex-wrap:wrap;gap:4px;align-items:center}
+body.mob #hud #qbar:empty{display:none}
+body.mob.mobw #hud #qbar{grid-column:1/-1;justify-content:flex-start}
+body.mob #hud #qbar button,body.mob #hud #qbar .pas{width:38px;height:38px;min-height:0;font-size:19px}
+body.mob #hud #qbar button .n{right:-3px;bottom:-3px;font-size:10px}
+body.mob .tbtn{position:relative}
+body.mob .tbtn .cost{display:none}
+body.mob .tbtn.locked::after{content:'🔒';position:absolute;top:2px;right:3px;font-size:11px}
+body.mob #touchAct{gap:5px;padding:4px 6px 6px;max-width:none;justify-content:flex-start}
+body.mob #touchAct .nm{width:100%;text-align:left;font-size:12px;padding:0 2px}
+body.mob #touchAct button{min-height:38px;min-width:0;padding:2px 10px;font-size:13px;white-space:nowrap}
+body.mob #taSell{background:#4a1a26;border-color:#ff6a80;margin-left:6px}
 </style>
 <script>
 /* Sentry 오류 수집 (v2.2부터, 저장소 규칙의 유일한 외부 라이브러리 예외).
    게임과 따로 돌며, 불러오기에 실패하거나 오프라인이어도 게임에는 영향이 없다.
    개인정보·저장 데이터는 보내지 않고 웨이브·맵·모드·기기 구분만 태그로 붙인다. */
 (function(){
- var VER='2.2';
+ var VER='2.3';
  var DSN='https://830be588a3e8d7a2d8e5bb93439b4330@o4512534799253504.ingest.us.sentry.io/4512615151828992';
  var SRC='https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js';
  var SRI='sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW';
@@ -260,12 +286,13 @@ body.mob.mobw #pbInfo{max-width:none}
   <div class="stat">🪐<span class="lb"> 기지 체력</span> <b id="hHp">20</b></div>
   <div class="stat">✨<span class="lb"> 강화석</span> <b id="hStones">0</b></div>
   <div class="stat">🌊<span class="lb"> 웨이브</span> <b id="hWave">0/50</b></div>
-  <div class="stat">🏆<span class="lb"> 최고</span> <b id="hBest">0</b></div><span class="muted" id="ver" style="font-size:12px">v2.2</span>
+  <div class="stat">🏆<span class="lb"> 최고</span> <b id="hBest">0</b></div><span class="muted" id="ver" style="font-size:12px">v2.3</span>
   <div class="sp"></div>
   <button class="act big" id="bNext">▶ 다음 웨이브</button>
   <label class="chk"><input type="checkbox" id="cAuto"><span class="lb">자동 진행</span></label>
   <button class="act" id="bSpeed">속도 1x</button>
   <button class="act" id="bPause">⏸ 일시정지</button>
+  <button class="act" id="bMenu" title="메뉴">☰ 메뉴</button>
   <button class="act" id="bEnh">✨<span class="tx"> 강화</span> <b id="enhN" style="color:#c8f"></b></button>
   <button class="act" id="bBag">🎒<span class="tx"> 보관함</span> <b id="bagN"></b></button>
   <button class="act" id="bShop">🛒<span class="tx"> 장비 상점</span></button>
@@ -287,6 +314,7 @@ body.mob.mobw #pbInfo{max-width:none}
  </div>
 </div>
 <div id="tip"></div>
+<div id="mobMenu"></div>
 <div id="hq"><div class="t">히든 퀘스트 달성!</div><div class="n" id="hqN"></div><div class="d" id="hqD"></div></div>
 <div id="overlay"><div class="box" id="obox"></div></div>
 <script>
@@ -298,7 +326,16 @@ var DPR=Math.min(2,window.devicePixelRatio||1);
 cv.width=CW*DPR;cv.height=CH*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
 function $(id){return document.getElementById(id);}
 var MOB=false,ZOOMS=[1,1.6,2.2],zoomI=0;
-function setMob(){MOB=!!((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||window.innerWidth<=900);document.body.classList.toggle('mob',MOB);document.body.classList.toggle('zoomed',MOB&&zoomI>0);}
+function setMob(){MOB=!!((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||window.innerWidth<=900);document.body.classList.toggle('mob',MOB);document.body.classList.toggle('zoomed',MOB&&zoomI>0);placeMobUi();}
+var mobMoved=null;
+function placeMobUi(){var mm=$('mobMenu'),hud=$('hud');if(!mm||!hud)return;
+ if(MOB&&!mobMoved){mobMoved=[];['bInfo','bEnh','bBag','bShop','bSound','bZoom','bFull','bRestart'].forEach(function(id){var el=$(id);if(!el)return;mobMoved.push({el:el,p:el.parentNode,n:el.nextSibling});mm.appendChild(el);});
+  var q=$('qbar');if(q){mobMoved.push({el:q,p:q.parentNode,n:q.nextSibling});hud.appendChild(q);}}
+ else if(!MOB&&mobMoved){for(var i=mobMoved.length-1;i>=0;i--){var o=mobMoved[i];o.p.insertBefore(o.el,o.n);}mobMoved=null;mm.classList.remove('on');}}
+function toggleMenu(on){var mm=$('mobMenu'),b=$('bMenu');if(!mm||!b)return;if(on===undefined)on=!mm.classList.contains('on');mm.classList.toggle('on',!!on);if(!on)return;
+ var r=b.getBoundingClientRect(),w=mm.offsetWidth,h=mm.offsetHeight,W=window.innerWidth,H=window.innerHeight,L,Tp;
+ if(document.body.classList.contains('mobw')){L=r.right+6;Tp=Math.max(6,Math.min(r.top,H-h-6));}else{Tp=r.bottom+6;L=Math.max(6,Math.min(r.right-w,W-w-6));}
+ mm.style.left=Math.round(L)+'px';mm.style.top=Math.round(Tp)+'px';}
 function fit(){setMob();var st=$('stage'),app=$('app'),bd=document.body;var m=MOB?4:16;
  var cs=getComputedStyle(app),aw=app.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0),ah=app.clientHeight-parseFloat(cs.paddingTop||0)-parseFloat(cs.paddingBottom||0);
  var wide=MOB&&aw/Math.max(1,ah)>=1.7;bd.classList.toggle('mobw',wide);
@@ -1924,7 +1961,7 @@ function evolve(t){if(!canEvo(t))return false;if(!evoFree(t)){if(!(S.evoN>0))ret
 var EVO_TXT={laser:'공격력 1.5배, 뒤의 적까지 관통해요.',missile:'공격력 1.5배, 작은 폭탄 3개가 함께 날아가요.',freeze:'공격력 1.5배, 가끔 적을 1초 동안 완전히 멈춰요.',radar:'아군 공격력 버프가 2배가 돼요.',electric:'공격력 1.5배, 연쇄가 3번 더 튀어요.',gravity:'끌어당길 때 범위 안 적에게 피해를 줘요.'};
 function posPopup(t,box){var st=$('stage'),r=cv.getBoundingClientRect(),s=r.width/CW;if(!s)return;var bw=box.offsetWidth,bh=box.offsetHeight;
  var sx=cv.offsetLeft+cv.clientLeft+t.x*s,sy=cv.offsetTop+cv.clientTop+t.y*s,ox=st.scrollLeft,oy=st.scrollTop,vw=st.clientWidth,vh=st.clientHeight;
- var L=Math.max(Math.min(ox+58,ox+vw-bw-4),Math.min(ox+vw-bw-4,sx-bw/2)),Tp=sy-24*s-bh-6;if(Tp<oy+4)Tp=sy+24*s+6;Tp=Math.max(oy+4,Math.min(oy+vh-bh-4,Tp));
+ var L=Math.max(Math.min(ox+(MOB?4:58),ox+vw-bw-4),Math.min(ox+vw-bw-4,sx-bw/2)),Tp=sy-24*s-bh-6;if(Tp<oy+4)Tp=sy+24*s+6;Tp=Math.max(oy+4,Math.min(oy+vh-bh-4,Tp));
  box.style.left=Math.round(L)+'px';box.style.top=Math.round(Tp)+'px';}
 var qbarSig='';
 function refreshQbar(){var el=$('qbar');if(!el||!S)return;var parts=[],sig='';
@@ -2098,6 +2135,10 @@ function frame(now){
 }
 newGame();fit();autoStart(!store.heroPicked);if(!store.heroPicked)startScreen();requestAnimationFrame(frame);
 $('bInfo').onclick=openInfo;
+$('bMenu').onclick=function(ev){ev.stopPropagation();AU.play('click');toggleMenu();};
+$('mobMenu').addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('button'))setTimeout(function(){toggleMenu(false);},0);});
+document.addEventListener('pointerdown',function(ev){var mm=$('mobMenu');if(!mm.classList.contains('on'))return;if(mm.contains(ev.target)||$('bMenu').contains(ev.target))return;toggleMenu(false);},true);
+window.addEventListener('resize',function(){toggleMenu(false);});
 
 /* test hook */
 
@@ -2135,12 +2176,12 @@ $('bInfo').onclick=openInfo;
   if(!t||S.towers.indexOf(t)<0||S.over){box.classList.remove('on');return;}
   box.classList.add('on');
   $('taName').textContent=(t.evo?'🧬 ':'')+TD[t.type].name+' Lv.'+t.lv+(t.lv>=lvCap()?' (최대)':'');
-  var te=$('taEvo');te.style.display=(canEvo(t)&&(S.evoN>0||evoFree(t)))?'':'none';te.textContent=evoFree(t)?'🧬 진화 (무료)':'🧬 진화 ('+S.evoN+')';
+  var te=$('taEvo');te.style.display=(canEvo(t)&&(S.evoN>0||evoFree(t)))?'':'none';te.textContent=MOB?(evoFree(t)?'🧬 무료 진화':'🧬 진화 '+S.evoN):(evoFree(t)?'🧬 진화 (무료)':'🧬 진화 ('+S.evoN+')');
   posPopup(t,box);
   var u=$('taUp');
-  var tg=$('taGear');tg.style.display=slots(t)?'':'none';tg.textContent='🔧 장비 '+(t.gear?t.gear.length:0)+'/'+slots(t);
-  if(t.lv<lvCap()){u.disabled=S.money<upCost(t);u.textContent='⬆ 업그레이드 💎'+upCost(t);}else{u.disabled=true;u.textContent=t.lv>=LV_TOP?'최대 레벨':'최대 (웨이브 '+(Math.floor(S.wave/10)+1)*10+'에 한도↑)';}
-  $('taSell').textContent='판매 +'+Math.floor(t.spent*(HQ('q6')?0.75:0.6));
+  var tg=$('taGear');tg.style.display=slots(t)?'':'none';tg.textContent=(MOB?'🔧 ':'🔧 장비 ')+(t.gear?t.gear.length:0)+'/'+slots(t);
+  var nw=(Math.floor(S.wave/10)+1)*10;if(t.lv<lvCap()){u.disabled=S.money<upCost(t);u.textContent=MOB?'⬆ 업그레이드':'⬆ 업그레이드 💎'+upCost(t);}else{u.disabled=true;u.textContent=t.lv>=LV_TOP?'최대 레벨':(MOB?'최대 · '+nw+'웨이브↑':'최대 (웨이브 '+nw+'에 한도↑)');}
+  $('taSell').textContent=MOB?'💰 판매':'판매 +'+Math.floor(t.spent*(HQ('q6')?0.75:0.6));
  },150);
  $('taUp').onclick=function(){if(S.sel)upgrade(S.sel);};
  $('taSell').onclick=function(){if(S.sel)sellAsk(S.sel);};
