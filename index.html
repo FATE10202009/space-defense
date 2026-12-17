@@ -514,7 +514,7 @@ function waveDef(w){
     used[t]=1;
     var heavy=(t==='titan'||t==='tank'||t==='healer'||t==='emp'||t==='jammer'||t==='artillery'||t==='hacker');
     var o={};if(w>=15&&q%2===1&&t!=='stealth')o.lane=2;if(w>=11&&(w+q)%3===0&&t!=='hacker')o.frost=true;
-    A(t,Math.max(heavy?2:3,Math.round((heavy?Math.max(2,Math.round(n/3.2)):n)*TUNE.cnt)),(heavy?2.6:t==='scout'?0.5:0.95)*sp,q*3.5,o);
+    A(t,Math.max(heavy?2:3,Math.round((heavy?Math.max(2,Math.round(n/3.2)):n)*TUNE.cnt*(t==='phase'?0.6:1))),(heavy?2.6:t==='scout'?0.5:0.95)*sp,q*3.5,o);
    }
    if(w>=18)A('scout',Math.round(w*0.5*TUNE.cnt),0.35,2,w%2?L2:{});
    if(w>=8){var et=['tank','shield','stealth','splitter'];if(w>=12)et.push('emp','jammer');if(w>=14)et.push('artillery','healer');if(w>=33)et.push('phase','titan');var ety=et[w%et.length];g.push({type:ety,n:1+Math.floor((w-8)/7),iv:3,delay:6,elite:true,lane:(w>=15&&w%2===0&&ety!=='stealth')?2:1,frost:false});}
