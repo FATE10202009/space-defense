@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>v21 sim</title><style>body{margin:0;background:#222;color:#eee;font:12px monospace}#out{white-space:pre;padding:6px}iframe{border:0;width:1280px;height:800px;position:absolute;left:-3000px}</style></head><body><div id="out">시뮬 준비 중…</div>
+<script>
+var q=new URLSearchParams(location.search),ref=q.get('ref'),enh=q.get('enh')||'0',lv1=q.get('lv1')==='1',maxw=+(q.get('maxw')||50),hlv=+(q.get('hlv')||1);
+var reps=[];try{reps=JSON.parse(q.get('rep')||'[]');}catch(e){}
+var out=document.getElementById('out'),log=[];function P(s){log.push(s);out.textContent=log.join('\n');}
+var st={best:50,secrets:{},heroPicked:true,heroMode:'auto',hero:{id:'nova',look:'m',lv:hlv,xp:0,eq:{weapon:null,armor:null,acc:null,core:null},inv:[],uid:1}};
+if(enh==='max')st.prog={stones:0,enh:{dmg:5,rng:4,rate:4,crit:4,cdmg:3,base:4},pity:{},gearInv:{},consInv:{},evo:0,items:[],sat:false,core:false};
+localStorage.setItem('spaceDefense_v1',JSON.stringify(st));
+fetch('https://raw.githack.com/FATE10202009/space-defense/'+ref+'/index.html?t='+Date.now()).then(function(r){return r.text();}).then(function(h){
+ h=h.replace('function frame(now){','function frame(now){if(window.__SIMOFF)return;');
+ h=h.replace('e.x=p.x;e.y=p.y;S.enemies.push(e);return e;','e.x=p.x;e.y=p.y;S.enemies.push(e);window.__hp=(window.__hp||0)+e.maxHp+e.maxSh;return e;');
+ h=h.replace('/* test hook */','window.__X={update:update,skipPrep:skipPrep,startWave:startWave,canPlace:canPlace,avail:avail,lanePoints:lanePoints,pathLenOf:pathLenOf,pathAtD:pathAtD,upCost:upCost,lvCap:lvCap,place:place,upgrade:upgrade,evolve:evolve,canEvo:canEvo,TD:TD,get S(){return S;},get GW(){return GW;},get GH(){return GH;},T:T,get curMap(){return curMap;},hideOverlay:hideOverlay,useCons:useCons,buyEnh:buyEnh,ENH_KEYS:ENH_KEYS};');
+ reps.forEach(function(r){var n=h.split(r[0]).length-1;P('patch '+JSON.stringify(r[0]).slice(0,60)+' x'+n);h=h.split(r[0]).join(r[1]);});
+ h=h.replace('<head>','<head><script>window.__SIMOFF=false;<\/script>');
+ var f=document.createElement('iframe');document.body.appendChild(f);f.srcdoc=h;
+ f.onload=function(){setTimeout(function(){run(f.contentWindow,f.contentDocument);},800);};
+});
+function run(W,D){
+ var X=W.__X;if(!X){P('후크 없음');return;}W.__SIMOFF=true;
+ var errs=[];W.addEventListener('error',function(e){errs.push(e.message+'@'+e.lineno);});
+ var S=X.S,T=X.T,cand=null,cmap=-1,clanes=null;
+ function spots(){var S=X.S,lanes=[X.lanePoints(1)];if(S.lanes2)lanes.push(X.lanePoints(2));var samp=[];lanes.forEach(function(Pp){var L=X.pathLenOf(Pp);for(var d=0;d<L;d+=12)samp.push(X.pathAtD(Pp,d));});
+  cand=[];var R=3*T;for(var y=0;y<X.GH;y++)for(var x=0;x<X.GW;x++){var cx=x*T+T/2,cy=y*T+T/2,ix=[];for(var k=0;k<samp.length;k++){var dx=samp[k].x-cx,dy=samp[k].y-cy;if(dx*dx+dy*dy<=R*R)ix.push(k);}if(ix.length)cand.push({x:x,y:y,ix:ix});}cand.ns=samp.length;cmap=X.curMap;clanes=S.lanes2;}
+ function bestSpot(){var S=X.S,cov=new Array(cand.ns).fill(0);S.towers.forEach(function(t){cand.forEach(function(c){if(c.x===t.gx&&c.y===t.gy)c.ix.forEach(function(i){cov[i]++;});});});var b=null,bs=-1;cand.forEach(function(c){if(!X.canPlace(c.x,c.y))return;var s=0;c.ix.forEach(function(i){s+=1/(1+cov[i]);});if(s>bs){bs=s;b=c;}});return b;}
+ var TGT={laser:3,missile:3,freeze:1,radar:1,electric:2,gravity:1};
+ function pickType(){var S=X.S,cnt={};S.towers.forEach(function(t){cnt[t.type]=(cnt[t.type]||0)+1;});var best=null,br=1e9;for(var k in TGT){if(!X.avail(k))continue;var tg=TGT[k]+(k==='radar'&&S.lanes2?1:0);var r=(cnt[k]||0)/tg;if(k==='radar'&&(cnt[k]||0)>=tg)continue;if(r<br){br=r;best=k;}}return best;}
+ function bot(){var S=X.S;if(cmap!==X.curMap||clanes!==S.lanes2)spots();
+  for(var guard=0;guard<15;guard++){var cap=X.lvCap(),lo=null;
+   S.towers.forEach(function(t){if(t.type==='radar'&&t.lv>=3)return;if(t.lv<cap&&(!lo||t.lv<lo.lv))lo=t;});
+   if(S.evoN>0){var ev=S.towers.filter(function(t){return X.canEvo(t);})[0];if(ev)X.evolve(ev);}
+   var ty=pickType(),bc=ty?X.TD[ty].cost:1e9,uc=lo?X.upCost(lo):1e9,maxT=6+Math.floor(S.wave/2.5);
+   var wantBuild=ty&&S.towers.length<maxT&&(uc>1.3*bc||!lo);
+   if(wantBuild){if(S.money<bc)break;var sp=bestSpot();if(!sp){wantBuild=false;}else{if(!X.place(ty,sp.x,sp.y,lv1?1:undefined))break;continue;}}
+   if(lo&&S.money>=uc){X.upgrade(lo);continue;}break;}
+  if(enh!=='max'){X.ENH_KEYS.forEach(function(k){X.buyEnh(k,true);});}
+  for(var k in S.consInv){if(S.consInv[k]>0&&S.running&&S.enemies.length>8)X.useCons(k);}
+ }
+ var lastW=0,hp0=S.hp,t0=Date.now(),wl=[];
+ function sum(){var S=X.S,c={};S.towers.forEach(function(t){c[t.type]=(c[t.type]||'')+t.lv+(t.evo?'*':'')+',';});return Object.keys(c).map(function(k){return k.slice(0,3)+':'+c[k].slice(0,-1);}).join(' ');}
+ function chunk(){var S=X.S;
+  for(var i=0;i<1200;i++){
+   if(S.over)break;
+   if(D.getElementById('oMapGo')){D.getElementById('oMapGo').click();}
+   if(!S.running){if(S.wave>=maxw){break;}S.chainT=0;if(S.prepOn)X.skipPrep();else X.startWave();}
+   if(i%30===0)bot();
+   X.update(1/60);
+   if(S.wave!==lastW&&S.running){if(lastW>0)rec();lastW=S.wave;W.__hp=0;S.leakTypes={};hp0=S.hp;}
+  }
+  if(S.over||(!S.running&&S.wave>=maxw)){rec();P('끝: '+(S.won?'승리':'패배')+' 웨이브 '+S.wave+' 체력 '+S.hp+'/'+S.maxHp+' 처치 '+S.kills+' 오류 '+errs.length+' '+errs.slice(0,2).join(' / ')+' ('+Math.round((Date.now()-t0)/1000)+'초)');W.__DONE=1;return;}
+  out.textContent=log.join('\n')+'\n… 웨이브 '+S.wave+' 체력 '+S.hp;setTimeout(chunk,0);}
+ var recd={};function rec(){var S=X.S;if(recd[lastW])return;recd[lastW]=1;var lk=S.leakTypes||{},ls=Object.keys(lk).map(function(k){return k+'×'+lk[k];}).join(' ');
+  P('W'+lastW+' 적HP '+Math.round(W.__hp||0)+' 체력 '+hp0+'→'+S.hp+' 💎'+Math.floor(S.money)+' cap'+X.lvCap()+' T'+S.towers.length+' ['+sum()+']'+(ls?' 새어나감:'+ls:''));}
+ P('시작 enh='+enh+' lv1='+lv1+' maxHp='+S.maxHp);bot();chunk();
+}
+</script></body></html>
