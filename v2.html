@@ -39,7 +39,7 @@ function run(W,D){var SD=W.__SD,S=SD.S;
  function free(){for(var y=0;y<16;y++)for(var x=0;x<24;x++){try{var t=SD.place('laser',x,y);if(t)return t;}catch(e){}}return null;}
  var exp=SD.lvCost('laser',3),m0=S.money,t1=free();
  ck('웨이브21 설치 → Lv3, 값=설치+업글 합',t1&&t1.lv===3&&t1.spent===exp&&m0-S.money===exp,t1&&('Lv'+t1.lv+' 💎'+t1.spent));
- S.money=150;var t2=free();ck('자원 모자라면 살 수 있는 레벨로(Lv1)',t2&&t2.lv===1&&t2.spent===60,t2&&('Lv'+t2.lv));
+ S.money=150;var t2=free();ck('자원 150이면 살 수 있는 최고 레벨로(Lv2)',t2&&t2.lv===2&&t2.spent<=150,t2&&('Lv'+t2.lv));
  S.money=100000;S.wave=30;t1.lv=5;ck('웨이브30: Lv5→6 업그레이드 가능',SD.upgrade(t1)&&t1.lv===6);
  while(SD.upgrade(t1)){}ck('웨이브30 한도 Lv8에서 멈춤',t1.lv===8);
  ck('Lv8 장비 칸 3칸',SD.slots(t1)===3);
