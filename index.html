@@ -206,14 +206,59 @@ body.mob.mobw #itemPanel .items{flex-wrap:wrap}
 body.mob.mobw #placeBar.on{top:0;bottom:0;left:auto;right:0;width:var(--colw,150px);flex-direction:column;justify-content:center;border-top:none;border-left:2px solid #4a6ad0;padding:6px}
 body.mob.mobw #placeBar button{width:100%;min-width:0;min-height:64px}
 body.mob.mobw #pbInfo{max-width:none}
-</style></head><body>
+</style>
+<script>
+/* Sentry 오류 수집 (v2.2부터, 저장소 규칙의 유일한 외부 라이브러리 예외).
+   게임과 따로 돌며, 불러오기에 실패하거나 오프라인이어도 게임에는 영향이 없다.
+   개인정보·저장 데이터는 보내지 않고 웨이브·맵·모드·기기 구분만 태그로 붙인다. */
+(function(){
+ var VER='2.2';
+ var DSN='https://830be588a3e8d7a2d8e5bb93439b4330@o4512534799253504.ingest.us.sentry.io/4512615151828992';
+ var SRC='https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js';
+ var SRI='sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW';
+ try{
+  var h=location.hostname;
+  if(location.protocol.indexOf('http')!==0||!h||h==='localhost'||h==='127.0.0.1')return; /* 로컬 파일·로컬 서버는 보내지 않음 */
+  var env=h==='fate10202009.github.io'?'production':'preview';
+  var q=[];
+  var onErr=function(ev){if(q.length<10)q.push(ev.error||new Error(String(ev.message||'error')));};
+  var onRej=function(ev){var r=ev.reason;if(q.length<10)q.push(r instanceof Error?r:new Error('Unhandled rejection: '+String(r)));};
+  window.addEventListener('error',onErr);window.addEventListener('unhandledrejection',onRej);
+  var boot=function(){
+   var s=document.createElement('script');
+   s.src=SRC;s.integrity=SRI;s.crossOrigin='anonymous';s.async=true;
+   s.onerror=function(){};
+   s.onload=function(){try{
+    var SE=window.Sentry;if(!SE)return;
+    var seen={},sent=0;
+    SE.init({dsn:DSN,release:'space-defense@'+VER,environment:env,sendDefaultPii:false,
+     integrations:[SE.browserTracingIntegration()],tracesSampleRate:0.1,
+     beforeSend:function(ev,hint){try{
+      var ex=hint&&hint.originalException;
+      var k=String((ex&&ex.message)||ev.message||'')+'|'+String((ex&&ex.stack)||'').split('\n')[1];
+      if(seen[k])return null;seen[k]=1;if(++sent>20)return null; /* 같은 오류는 한 번만, 한 판에 최대 20건 */
+      var D=window.__SD,G=D&&D.S;
+      if(G){ev.tags=ev.tags||{};ev.tags.wave=String(G.wave);ev.tags.map=String(D.curMap);ev.tags.mode=G.endless?'endless':'normal';ev.tags.device=D.MOB?'mobile':'pc';}
+     }catch(e){}return ev;}});
+    window.removeEventListener('error',onErr);window.removeEventListener('unhandledrejection',onRej);
+    for(var i=0;i<q.length;i++)SE.captureException(q[i]);q=[];
+    if(env==='preview'&&/[?&]sentry-test\b/.test(location.search))SE.captureException(new Error('Sentry 시험 오류 (preview, v'+VER+')'));
+   }catch(e){}};
+   document.head.appendChild(s);
+  };
+  var later=function(){setTimeout(boot,1500);};
+  if(document.readyState==='complete')later();else window.addEventListener('load',later);
+ }catch(e){}
+})();
+</script>
+</head><body>
 <div id="app">
  <div id="hud">
   <div class="stat">💎<span class="lb"> 자원</span> <b id="hMoney">0</b></div>
   <div class="stat">🪐<span class="lb"> 기지 체력</span> <b id="hHp">20</b></div>
   <div class="stat">✨<span class="lb"> 강화석</span> <b id="hStones">0</b></div>
   <div class="stat">🌊<span class="lb"> 웨이브</span> <b id="hWave">0/50</b></div>
-  <div class="stat">🏆<span class="lb"> 최고</span> <b id="hBest">0</b></div><span class="muted" id="ver" style="font-size:12px">v2.1</span>
+  <div class="stat">🏆<span class="lb"> 최고</span> <b id="hBest">0</b></div><span class="muted" id="ver" style="font-size:12px">v2.2</span>
   <div class="sp"></div>
   <button class="act big" id="bNext">▶ 다음 웨이브</button>
   <label class="chk"><input type="checkbox" id="cAuto"><span class="lb">자동 진행</span></label>
@@ -1946,7 +1991,7 @@ function heroStartHtml(){var h=H(),st=heroStats(),n=0;HSLOTS.forEach(function(k)
  '<div style="margin-top:5px;font-size:13px"><b>조작 방식</b> '+Object.keys(HMODES).map(function(m){return '<button class="act smode" data-m="'+m+'" style="min-height:38px'+(heroMode()===m?';outline:3px solid #7fe0ff':'')+'">'+HMODES[m].name+'</button>';}).join(' ')+'<div class="muted" style="font-size:12px">'+HMODES[heroMode()].d+'</div></div>';}
 function startScreen(){
  var tg=ORDER.filter(function(k){return k!=='satellite';}).map(function(k){var d=TD[k];return '<div><b style="color:'+d.color+'">'+d.name+'</b> 💎'+d.cost+(d.unlock>1?' <span class="muted">('+d.unlock+'웨이브부터)</span>':'')+' — '+d.desc+'</div>';}).join('');
- var h='<div id="startBox"><button class="act" id="oClose" title="닫기">✕</button><h1 style="text-align:center;margin:4px 0">🚀 우주 디펜스 <span class="muted" style="font-size:14px">v2.1</span></h1>'+
+ var h='<div id="startBox"><button class="act" id="oClose" title="닫기">✕</button><h1 style="text-align:center;margin:4px 0">🚀 우주 디펜스 <span class="muted" style="font-size:14px">v2.2</span></h1>'+
   '<p style="text-align:center;margin:4px 0">은하 저편에서 몰려오는 적으로부터 행성 기지를 지켜내세요. 50웨이브를 버티면 승리!</p>'+
   '<div id="startFoot"><div id="heroStart">'+heroStartHtml()+'</div><div style="margin-top:6px"><button class="act" id="bResetProg">🗑 진행 초기화</button></div></div>'+
   '<div class="sgrid">'+
