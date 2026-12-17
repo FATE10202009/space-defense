@@ -11,6 +11,7 @@ fetch('https://raw.githack.com/FATE10202009/space-defense/'+ref+'/index.html?t='
  h=h.replace('e.x=p.x;e.y=p.y;S.enemies.push(e);return e;','e.x=p.x;e.y=p.y;S.enemies.push(e);window.__hp=(window.__hp||0)+e.maxHp+e.maxSh;return e;');
  h=h.replace('/* test hook */','window.__X={update:update,skipPrep:skipPrep,startWave:startWave,canPlace:canPlace,avail:avail,lanePoints:lanePoints,pathLenOf:pathLenOf,pathAtD:pathAtD,upCost:upCost,lvCap:lvCap,place:place,upgrade:upgrade,evolve:evolve,canEvo:canEvo,TD:TD,get S(){return S;},get GW(){return GW;},get GH(){return GH;},T:T,get curMap(){return curMap;},hideOverlay:hideOverlay,useCons:useCons,buyEnh:buyEnh,ENH_KEYS:ENH_KEYS};');
  reps.forEach(function(r){var n=h.split(r[0]).length-1;P('patch '+JSON.stringify(r[0]).slice(0,60)+' x'+n);h=h.split(r[0]).join(r[1]);});
+ h=h.replace('newGame();fit();autoStart(','newGame();fit();startPick=+(new URLSearchParams(parent.location.search).get(\'start\')||1);autoStart(');
  h=h.replace('<head>','<head><script>window.__SIMOFF=false;<\/script>');
  var f=document.createElement('iframe');document.body.appendChild(f);f.srcdoc=h;
  f.onload=function(){setTimeout(function(){run(f.contentWindow,f.contentDocument);},800);};
